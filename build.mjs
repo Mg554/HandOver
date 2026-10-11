@@ -12,7 +12,7 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, 'src');
 
 // Load order matters: later files depend on earlier ones.
-const ORDER = ['core.js', 'demo.js', 'dom.js', 'store.js', 'ui.js', 'main.js'];
+const ORDER = ['i18n.js', 'core.js', 'dom.js', 'store.js', 'ui.js', 'main.js'];
 
 function stripModule(code){
   return code

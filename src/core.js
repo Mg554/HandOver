@@ -1,5 +1,6 @@
 // core.js — pure helpers and clinical domain logic.
-// No DOM, no storage, no globals: everything here is safe to unit-test in Node.
+// No DOM, no storage: everything here is safe to unit-test in Node.
+import { t } from './i18n.js';
 
 export const NU = ['سارة', 'أحمد', 'ليلى'];
 
@@ -31,6 +32,10 @@ export const ts = (d = new Date()) => d.toLocaleString('en-GB', { hour12: false 
 // Deep-clone the blank template, then apply overrides.
 export function mk(o){ return Object.assign(JSON.parse(JSON.stringify(blank)), o); }
 
+// Treat these values as "none" for allergy / isolation.
+const NONE = ['لا يوجد', 'none', 'no', 'n/a', 'nil', '-'];
+export const isNone = v => !String(v ?? '').trim() || NONE.includes(String(v).trim().toLowerCase()) || NONE.includes(String(v).trim());
+
 // Coerce a vitals value to a number, or null when it is not usable.
 const num = v => (v === '' || v == null || Number.isNaN(+v)) ? null : +v;
 
@@ -59,15 +64,21 @@ export const newsLevel = s => s >= 7 ? 'h' : s >= 5 ? 'm' : '';
 // Rendered NEWS2 pill.
 export const nb = p => { const s = news(p); return `<span class="news ${newsLevel(s)}">NEWS2 ≈ ${s}</span>`; };
 
+// Map a stored isolation value to its display label in the current language.
+export function isoLabel(v){
+  const map = { 'لا يوجد': 'iso.none', 'عزل تماسي': 'iso.contact', 'عزل رذاذي': 'iso.droplet', 'عزل هوائي': 'iso.airborne' };
+  return t(map[v] || 'iso.none');
+}
+
 // Safety badges (DNR / allergy / falls / pressure / isolation).
 export function bd(p){
-  const badge = (cls, label, text) => `<b class="bg ${cls}" role="img" aria-label="${label}">${text}</b>`;
+  const badge = (cls, key, textKey) => `<b class="bg ${cls}" role="img" aria-label="${esc(t(key))}">${esc(t(textKey))}</b>`;
   let b = '';
-  if (p.code === 'DNR') b += badge('k', 'عدم إنعاش', 'DNR');
-  if (p.allergy && p.allergy !== 'لا يوجد') b += badge('a', 'حساسية دوائية', 'A حساسية');
-  if (p.falls) b += badge('f', 'خطر السقوط', 'F سقوط');
-  if (p.press) b += badge('f', 'خطر قرحات الضغط', 'P ضغط');
-  if (p.iso && p.iso !== 'لا يوجد') b += badge('i', 'عزل', 'ع عزل');
+  if (p.code === 'DNR') b += badge('k', 'badge.dnr', 'badge.dnr.short');
+  if (!isNone(p.allergy)) b += badge('a', 'badge.allergy', 'badge.allergy.short');
+  if (p.falls) b += badge('f', 'badge.falls', 'badge.falls.short');
+  if (p.press) b += badge('f', 'badge.press', 'badge.press.short');
+  if (!isNone(p.iso)) b += badge('i', 'badge.iso', 'badge.iso.short');
   return b;
 }
 
@@ -80,17 +91,18 @@ export const locked = p => Boolean(p.sig && p.sig.out && p.sig.in);
 // Mark a field when it differs from the previous shift's value.
 export const dc = (p, k) => (p.prev && String(p.prev[k] ?? '') !== String(p[k] ?? '') ? ' d' : '');
 
-// Pre-signature validation. Returns blocking errors (`c`) and soft warnings (`y`).
+// Pre-signature validation. Returns translation keys: blocking (`c`) and warnings (`y`).
+// The UI maps these through `t()`.
 export function check(p, now = Date.now()){
   const c = [], y = [];
-  if (!String(p.allergy || '').trim()) c.push('خانة الحساسية فارغة (اكتب "لا يوجد" إن لم توجد)');
-  if (!p.code) c.push('حالة الإنعاش (Code Status) غير محددة');
-  if (VITALS.some(k => p[k] === '' || p[k] == null)) c.push('العلامات الحيوية ناقصة');
-  if (!String(p.tasks || '').trim()) y.push('لا توجد مهام للوردية القادمة');
-  if (!String(p.call || '').trim()) y.push('لا توجد معايير "متى أتصل بالطبيب"');
-  if (p.vts && now - p.vts > 4 * H) y.push('العلامات الحيوية قديمة (أكثر من 4 ساعات)');
-  if (!p.vts && p.hr !== '') y.push('وقت أخذ العلامات الحيوية غير مسجل — حدّثها');
-  if (news(p) >= NEWS_ALERT) y.push('NEWS2 مرتفع — تأكد من إبلاغ الطبيب');
+  if (!String(p.allergy || '').trim()) c.push('msg.allergy');
+  if (!p.code) c.push('msg.code');
+  if (VITALS.some(k => p[k] === '' || p[k] == null)) c.push('msg.vitals');
+  if (!String(p.tasks || '').trim()) y.push('msg.tasks');
+  if (!String(p.call || '').trim()) y.push('msg.call');
+  if (p.vts && now - p.vts > 4 * H) y.push('msg.staleVitals');
+  if (!p.vts && p.hr !== '') y.push('msg.noVitalsTime');
+  if (news(p) >= NEWS_ALERT) y.push('msg.highNews');
   return { c, y };
 }
 

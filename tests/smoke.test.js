@@ -8,18 +8,24 @@ import vm from 'node:vm';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Execute the generated bundle in a sandbox with a minimal DOM so we can catch
-// load-time syntax/runtime errors without a real browser.
+// load-time errors and exercise the interactive flows without a real browser.
 function runBundle(){
   const html = readFileSync(join(ROOT, 'HandOver.html'), 'utf8');
   const m = html.match(/<script>([\s\S]*)<\/script>/);
   assert.ok(m, 'bundle must contain an inline <script>');
 
   const els = new Map();
-  const el = () => ({ innerHTML: '', textContent: '', style: {}, files: [], click(){}, remove(){}, appendChild(){} });
+  const el = () => ({
+    innerHTML: '', textContent: '', value: '', style: {}, files: [], open: false,
+    click(){}, remove(){}, appendChild(){}, setAttribute(){}, focus(){},
+    showModal(){ this.open = true; }, close(){ this.open = false; }
+  });
+  const get = s => els.has(s) ? els.get(s) : (els.set(s, el()), els.get(s));
   const document = {
-    querySelector: s => els.has(s) ? els.get(s) : (els.set(s, el()), els.get(s)),
+    documentElement: el(),
+    querySelector: get,
+    getElementById: get,
     createElement: () => el(),
-    getElementById: s => els.has(s) ? els.get(s) : (els.set(s, el()), els.get(s)),
     head: el(),
     body: el()
   };
@@ -34,27 +40,38 @@ function runBundle(){
   };
 
   vm.runInNewContext(m[1], sandbox, { filename: 'HandOver.bundle.js' });
-  return { sandbox, els };
+  return { sandbox, els, get };
 }
 
-test('built bundle loads and renders the dashboard without throwing', () => {
-  const { sandbox, els } = runBundle();
-  // Function declarations stay global (inline handlers depend on this).
-  for (const fn of ['R', 'go', 'E', 'chk', 'cp', 'sign', 'addm', 'pr', 'setUser', 'flt', 'exp', 'impf', 'mk', 'news', 'save', 'log']){
+test('built bundle loads with zero data and shows the empty state', () => {
+  const { sandbox, get } = runBundle();
+  for (const fn of ['R', 'go', 'E', 'chk', 'cp', 'sign', 'addm', 'pr', 'setUser', 'flt', 'exp', 'impf', 'mk', 'news', 'openAdd', 'closeAdd', 'submitAdd', 'delPt', 'switchLang']){
     assert.equal(typeof sandbox[fn], 'function', `${fn} should be a global function`);
   }
-  const main = els.get('#m');
-  assert.ok(main && main.innerHTML.includes('اكتمال التقارير'), 'dashboard should render');
-  assert.ok(els.get('#usr').innerHTML.includes('سارة'), 'user list should render');
-  assert.ok(els.get('#sv').textContent.includes('حُفظت') || els.get('#sv').textContent.includes('جاهز'), 'status line should render');
+  assert.ok(get('#m').innerHTML.includes('لا يوجد مرضى'), 'dashboard should show the empty state');
+  assert.ok(get('#usr').innerHTML.includes('سارة'));
 });
 
-test('bundle can switch tabs and open a report without throwing', () => {
-  const { sandbox, els } = runBundle();
-  sandbox.go('rep', 0);
-  assert.ok(els.get('#m').innerHTML.includes('الوضع'), 'SBAR report should render');
-  sandbox.go('prn');
-  assert.ok(els.get('#m').innerHTML.includes('الجناح'), 'print view should render');
-  sandbox.go('aud');
-  assert.ok(els.get('#m').innerHTML.length > 0, 'audit view should render');
+test('adding a patient interactively renders its report and updates the dashboard', () => {
+  const { sandbox, get } = runBundle();
+  sandbox.openAdd();
+  assert.equal(get('#adddlg').open, true, 'dialog should open');
+  get('#a_bed').value = 'ICU-01';
+  get('#a_name').value = 'محمد';
+  sandbox.submitAdd();
+  assert.equal(get('#adddlg').open, false, 'dialog closes after submit');
+  assert.ok(get('#m').innerHTML.includes('S — الوضع'), 'SBAR report should render');
+  sandbox.go('dash');
+  assert.ok(get('#m').innerHTML.includes('اكتمال التقارير'), 'dashboard should show stats with a patient');
+});
+
+test('language toggle switches strings and direction', () => {
+  const { sandbox, get } = runBundle();
+  assert.equal(get('#nav').innerHTML.includes('اللوحة'), true);
+  sandbox.switchLang('en');
+  assert.equal(get('#nav').innerHTML.includes('Dashboard'), true);
+  assert.equal(get('#m').innerHTML.length > 0, true);
+  assert.equal(sandbox.document.documentElement.dir, 'ltr');
+  sandbox.switchLang('ar');
+  assert.equal(sandbox.document.documentElement.dir, 'rtl');
 });

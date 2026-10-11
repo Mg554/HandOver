@@ -43,5 +43,12 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--b);paddin
 .tchip.hi{background:var(--r);color:#fff;border-color:var(--r)}
 .skip{position:absolute;right:-999px;top:0;background:var(--p);color:#fff;padding:8px 12px;border-radius:0 0 0 6px;z-index:20}
 .skip:focus{right:0}
+.langsw{display:inline-flex;border:1px solid rgba(255,255,255,.55);border-radius:8px;overflow:hidden}
+.langsw button{border:0;background:transparent;color:#fff;padding:4px 10px;font:inherit;cursor:pointer;opacity:.85}
+.langsw button.on{background:#fff;color:var(--p);font-weight:700;opacity:1}
+dialog{border:1px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);padding:0;max-width:560px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .dlgbody{padding:14px}
+dialog h3{margin:0 0 10px}
 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
 @media print{.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.paper{border:0;padding:0;margin:0}}

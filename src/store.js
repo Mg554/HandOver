@@ -1,6 +1,6 @@
 // store.js — application state, localStorage persistence and the audit log.
 import { NU, mk, ts, trimLog } from './core.js';
-import { demoPatients } from './demo.js';
+import { t } from './i18n.js';
 import { $ } from './dom.js';
 
 export const STORE_KEY = 'hv1';
@@ -28,7 +28,9 @@ export function normalize(p){
 function load(){
   let data = null;
   try { const raw = readLS(STORE_KEY); if (raw) data = JSON.parse(raw); } catch (e){ data = null; }
-  if (!data || !Array.isArray(data.pts) || !data.pts.length) data = { pts: demoPatients(), log: [] };
+  // Zero-data start: an empty patient list is valid, we never seed demo patients.
+  if (!data || typeof data !== 'object') data = { pts: [], log: [] };
+  if (!Array.isArray(data.pts)) data.pts = [];
   data.log = Array.isArray(data.log) ? data.log : [];
   data.pts = data.pts.map(normalize);
   return data;
@@ -40,11 +42,12 @@ export let U = readLS(USER_KEY) || NU[0];
 export function save(){
   writeLS(STORE_KEY, JSON.stringify(S));
   const e = $('#sv');
-  if (e) e.textContent = '💾 حُفظت المسودة ' + new Date().toLocaleTimeString('en-GB');
+  if (e) e.textContent = t('status.saved') + ' ' + new Date().toLocaleTimeString('en-GB');
 }
 
-export function log(a, p){
-  S.log.unshift({ t: ts(), u: U, a: a + (p ? ' — ' + p.bed : '') });
+// Log keys (not sentences) so the audit trail follows the current language.
+export function log(k, p){
+  S.log.unshift({ t: ts(), u: U, k, bed: p ? p.bed : '' });
   S.log = trimLog(S.log);
   save();
 }
@@ -53,5 +56,5 @@ export function log(a, p){
 export function setUser(u){
   U = u;
   writeLS(USER_KEY, u);
-  log('تبديل مستخدم');
+  log('log.switchUser');
 }

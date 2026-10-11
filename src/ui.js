@@ -1,30 +1,61 @@
-// ui.js — rendering and interactions. Global functions here are referenced by
-// inline HTML handlers (onclick/oninput/onchange), so they must stay top-level.
-import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT } from './core.js';
+// ui.js — rendering and interactions. Functions used by inline HTML handlers must
+// stay top-level so they remain global in the bundled classic script.
+import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel } from './core.js';
 import { S, U, save, log } from './store.js';
 import { $, toast } from './dom.js';
+import { t, getLang, setLang, isRTL, LANG_KEY } from './i18n.js';
 
 // UI state — also mutated by inline handlers, so kept as top-level bindings.
 export let tab = 'dash', sel = 0, st = 0, pf = 'all', pm = 'a4', q = '';
 const edited = {};
 
-const TABS = [['dash', '📊 اللوحة'], ['pts', '👥 المرضى'], ['rep', '📝 التقرير'], ['bed', '🛏️ عند السرير'], ['prn', '🖨️ الطباعة'], ['aud', '🔍 التدقيق']];
+const TABS = [['dash', 'nav.dash'], ['pts', 'nav.pts'], ['rep', 'nav.rep'], ['bed', 'nav.bed'], ['prn', 'nav.prn'], ['aud', 'nav.aud']];
+const codeOpts = () => [['', '—'], ['Full Code', 'Full Code'], ['DNR', 'DNR'], ['DNI', 'DNI']];
+const isoOpts = () => [['لا يوجد', t('iso.none')], ['عزل تماسي', t('iso.contact')], ['عزل رذاذي', t('iso.droplet')], ['عزل هوائي', t('iso.airborne')]];
 
 /* ------------------------------------------------------------------ navigation */
-export function go(t, i){
-  tab = t;
+export function go(tabKey, i){
+  tab = tabKey;
   if (i !== undefined){ sel = i; st = 0; }
   R();
 }
 
+// Apply language + direction to the static shell.
+export function applyLang(){
+  const d = document.documentElement;
+  d.lang = getLang();
+  d.dir = isRTL() ? 'rtl' : 'ltr';
+  const set = (id, text) => { const e = $('#' + id); if (e) e.textContent = text; };
+  set('appTitle', t('app.title'));
+  set('usrlab', t('app.user'));
+  set('skiplink', t('app.skip'));
+  const usr = $('#usr'); if (usr && usr.setAttribute) usr.setAttribute('aria-label', t('app.userAria'));
+  const nav = $('#nav'); if (nav && nav.setAttribute) nav.setAttribute('aria-label', t('app.navAria'));
+  const la = $('#lang-ar'), le = $('#lang-en');
+  if (la) la.className = getLang() === 'ar' ? 'on' : '';
+  if (le) le.className = getLang() === 'en' ? 'on' : '';
+}
+
+export function switchLang(l){
+  if (l === getLang()) return;
+  setLang(l);
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(LANG_KEY, l); } catch (e){ /* ignore */ }
+  const sv = $('#sv'); if (sv) sv.textContent = t('status.ready');
+  log('log.switchLang');
+  R();
+}
+
 export function R(){
+  applyLang();
   const usr = $('#usr');
   if (usr) usr.innerHTML = NU.map(n => `<option ${n === U ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const nav = $('#nav');
-  if (nav) nav.innerHTML = TABS.map(([k, l]) =>
-    `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="go('${k}')">${l}</button>`).join('');
+  if (nav) nav.innerHTML = TABS.map(([k, key]) =>
+    `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="go('${k}')">${esc(t(key))}</button>`).join('');
   const m = $('#m');
   if (m) m.innerHTML = V[tab]();
+  const dlg = $('#adddlg');
+  if (dlg) dlg.innerHTML = addDialogHTML();
   window.scrollTo(0, 0);
 }
 
@@ -35,7 +66,8 @@ export function F(i, k, l, o = {}){
   const reqAttr = o.req ? ' required aria-required="true"' : '';
   let inp;
   if (o.sel){
-    inp = `<select id="${id}" ${dis}${reqAttr} class="${dc(p, k).trim()}" onchange="E(${i},'${k}',this.value)">${o.sel.map(x => `<option ${x === p[k] ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+    const opts = o.sel.map(x => Array.isArray(x) ? x : [x, x]);
+    inp = `<select id="${id}" ${dis}${reqAttr} class="${dc(p, k).trim()}" onchange="E(${i},'${k}',this.value)">${opts.map(([v, lb]) => `<option value="${esc(v)}" ${String(p[k]) === String(v) ? 'selected' : ''}>${esc(lb)}</option>`).join('')}</select>`;
   } else if (o.ta){
     inp = `<textarea id="${id}" ${dis}${reqAttr} class="${dc(p, k).trim()}" oninput="E(${i},'${k}',this.value)">${esc(p[k])}</textarea>`;
   } else {
@@ -60,7 +92,7 @@ export function E(i, k, v){
     const e = $('#nw');
     if (e) e.innerHTML = nb(p);
   }
-  if (!edited[p.bed]){ edited[p.bed] = 1; log('تعديل تقرير', p); }
+  if (!edited[p.bed]){ edited[p.bed] = 1; log('log.edit', p); }
   else save();
 }
 
@@ -81,7 +113,75 @@ function trend(p){
     const detail = `HR ${s.hr}/BP ${s.bp}/RR ${s.rr}/SpO₂ ${s.spo2}/T ${s.temp}`;
     return `<span class="tchip ${s.n >= NEWS_ALERT ? 'hi' : ''}" title="${esc(s.t)} — ${esc(detail)}">${s.n}</span>`;
   }).join('<span aria-hidden="true">›</span>');
-  return `<div class="trend" role="img" aria-label="اتجاه NEWS2 لآخر القراءات">${chips}<small>NEWS2 آخر القراءات</small></div>`;
+  return `<div class="trend" role="img" aria-label="${esc(t('trend.aria'))}">${chips}<small>${esc(t('trend.caption'))}</small></div>`;
+}
+
+/* --------------------------------------------------------- add-patient dialog */
+function addDialogHTML(){
+  return `<form class="dlgbody" onsubmit="event.preventDefault();submitAdd()">
+    <h3 id="addTitle">${esc(t('add.title'))}</h3>
+    <div class="grid">
+      <div><label for="a_bed">${esc(t('add.bed'))} *</label><input id="a_bed" autocomplete="off"></div>
+      <div><label for="a_name">${esc(t('add.name'))} *</label><input id="a_name" autocomplete="off"></div>
+      <div><label for="a_age">${esc(t('add.age'))}</label><input id="a_age" type="number" inputmode="decimal"></div>
+      <div><label for="a_mrn">${esc(t('add.mrn'))}</label><input id="a_mrn" autocomplete="off"></div>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <div><label for="a_code">${esc(t('add.code'))}</label><select id="a_code">${codeOpts().map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>
+      <div><label for="a_iso">${esc(t('add.iso'))}</label><select id="a_iso">${isoOpts().map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>
+      <div><label for="a_nurse">${esc(t('add.nurse'))}</label><select id="a_nurse"></select></div>
+    </div>
+    <div style="margin-top:8px"><label for="a_allergy">${esc(t('add.allergy'))}</label><input id="a_allergy" autocomplete="off"></div>
+    <div style="margin-top:8px"><label for="a_dx">${esc(t('add.dx'))}</label><input id="a_dx" autocomplete="off"></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="b g" onclick="closeAdd()">${esc(t('add.cancel'))}</button>
+      <button type="submit" class="b ok">${esc(t('add.submit'))}</button>
+    </div></form>`;
+}
+
+export function openAdd(){
+  const dlg = $('#adddlg');
+  const nur = $('#a_nurse');
+  if (nur) nur.innerHTML = NU.map(n => `<option>${esc(n)}</option>`).join('');
+  const iv = (id, v) => { const e = $('#' + id); if (e) e.value = v; };
+  iv('a_bed', 'ICU-' + String(S.pts.length + 1).padStart(2, '0'));
+  iv('a_name', ''); iv('a_age', ''); iv('a_mrn', ''); iv('a_allergy', ''); iv('a_dx', '');
+  iv('a_code', ''); iv('a_iso', 'لا يوجد'); iv('a_nurse', U);
+  if (dlg && typeof dlg.showModal === 'function'){ dlg.showModal(); const nm = $('#a_name'); if (nm && nm.focus) nm.focus(); }
+}
+
+export function closeAdd(){
+  const dlg = $('#adddlg');
+  if (dlg && typeof dlg.close === 'function') dlg.close();
+}
+
+export function submitAdd(){
+  const val = id => { const e = $('#' + id); return e && e.value != null ? String(e.value).trim() : ''; };
+  const bed = val('a_bed'), name = val('a_name');
+  if (!bed){ toast(t('add.needBed')); return; }
+  if (!name){ toast(t('add.needName')); return; }
+  const p = mk({
+    bed, name,
+    age: val('a_age'), mrn: val('a_mrn'),
+    code: val('a_code'), iso: val('a_iso') || 'لا يوجد',
+    allergy: val('a_allergy'), dx: val('a_dx'),
+    nurse: val('a_nurse') || U
+  });
+  S.pts.push(p);
+  const idx = S.pts.length - 1;
+  log('log.addPatient', p);
+  closeAdd();
+  go('rep', idx);
+}
+
+export function delPt(i){
+  const p = S.pts[i];
+  if (!p) return;
+  if (!confirm(t('pts.confirmDelete'))) return;
+  S.pts.splice(i, 1);
+  if (sel >= S.pts.length) sel = Math.max(0, S.pts.length - 1);
+  log('log.delete', p);
+  R();
 }
 
 /* ------------------------------------------------------------- verify / signing */
@@ -90,9 +190,9 @@ export function chk(i){
   const box = $('#chk');
   if (!box) return c.length;
   box.innerHTML =
-    (c.length ? `<div class="warn" role="alert"><b>🛑 يمنع التوقيع:</b><br>${c.map(x => '• ' + esc(x)).join('<br>')}</div>` : '') +
-    (y.length ? `<div class="warn y" role="alert"><b>⚠️ تنبيهات:</b><br>${y.map(x => '• ' + esc(x)).join('<br>')}</div>` : '') +
-    (!c.length && !y.length ? `<div class="warn y" style="border-color:var(--ok)" role="status">✅ التقرير جاهز للتوقيع</div>` : '');
+    (c.length ? `<div class="warn" role="alert"><b>${esc(t('chk.blocked'))}</b><br>${c.map(x => '• ' + esc(t(x))).join('<br>')}</div>` : '') +
+    (y.length ? `<div class="warn y" role="alert"><b>${esc(t('chk.warn'))}</b><br>${y.map(x => '• ' + esc(t(x))).join('<br>')}</div>` : '') +
+    (!c.length && !y.length ? `<div class="warn y" style="border-color:var(--ok)" role="status">${esc(t('chk.ready'))}</div>` : '');
   return c.length;
 }
 
@@ -102,32 +202,33 @@ export function cp(i){
   Object.keys(p.prev).forEach(k => {
     if (!['bed', 'nurse', 'sig', 'add', 'prev', 'vhist'].includes(k)) p[k] = p.prev[k];
   });
-  log('نسخ من الوردية السابقة', p);
-  toast('تم النسخ — عدّل ما تغيّر فقط');
+  log('log.copy', p);
+  toast(t('toast.copied'));
   R();
 }
 
 export function sign(i, w){
   const p = S.pts[i];
   if (w === 'out'){
-    if (chk(i)){ toast('أكمل الحقول الإلزامية أولاً'); return; }
+    if (chk(i)){ toast(t('toast.required')); return; }
     p.sig.out = { n: U, t: ts() };
-    log('توقيع المُسلِّم', p);
+    log('log.signOut', p);
   } else {
-    if (!p.sig.out) return toast('يجب توقيع المُسلِّم أولاً');
-    if (p.sig.out.n === U) return toast('المُستلم يجب أن يكون ممرضاً آخر — بدّل المستخدم من الأعلى');
+    if (!p.sig.out) return toast(t('toast.needOut'));
+    if (p.sig.out.n === U) return toast(t('toast.needOther'));
     p.sig.in = { n: U, t: ts() };
-    log('توقيع المُستلم', p);
+    log('log.signIn', p);
   }
   save();
   R();
 }
 
 export function addm(i){
-  const t = $('#ad').value.trim();
-  if (!t) return;
-  S.pts[i].add.push({ n: U, t: ts(), x: t });
-  log('ملحق (Addendum)', S.pts[i]);
+  const el = $('#ad');
+  const txt = el ? el.value.trim() : '';
+  if (!txt) return;
+  S.pts[i].add.push({ n: U, t: ts(), x: txt });
+  log('log.addendum', S.pts[i]);
   R();
 }
 
@@ -136,10 +237,13 @@ function ptsList(){
   const ql = q.trim().toLowerCase();
   const rows = S.pts.map((p, i) => ({ p, i }))
     .filter(({ p }) => !ql || [p.bed, p.name, p.mrn].some(v => String(v || '').toLowerCase().includes(ql)));
-  if (!rows.length) return '<p style="color:var(--m)">لا نتائج مطابقة.</p>';
+  if (!rows.length) return `<p style="color:var(--m)">${esc(t('pts.noResults'))}</p>`;
   return rows.map(({ p, i }) => `<div class="row" style="margin:8px 0">
-    <span class="pl" role="button" tabindex="0" onclick="go('rep',${i})" onkeydown="if(event.key==='Enter'){go('rep',${i})}"><b>${esc(p.bed)}</b> ${esc(p.name) || '—'} ${bd(p)}</span>
-    <select style="width:130px" aria-label="ممرض ${esc(p.bed)}" onchange="S.pts[${i}].nurse=this.value;log('إعادة توزيع',S.pts[${i}]);save()">${NU.map(n => `<option ${n === p.nurse ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`).join('');
+    <span class="pl" role="button" tabindex="0" onclick="go('rep',${i})" onkeydown="if(event.key==='Enter'){go('rep',${i})}"><b>${esc(p.bed)}</b> ${esc(p.name) || t('dash.new')} ${bd(p)}</span>
+    <span style="display:flex;gap:6px;align-items:center">
+      <select style="width:120px" aria-label="${esc(t('pts.nurseAria', p.bed))}" onchange="S.pts[${i}].nurse=this.value;log('log.reassign',S.pts[${i}]);save()">${NU.map(n => `<option ${n === p.nurse ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <button type="button" class="b rd" title="${esc(t('pts.delete'))}" aria-label="${esc(t('pts.delete'))}" onclick="delPt(${i})">🗑</button>
+    </span></div>`).join('');
 }
 
 export function flt(v){ q = v; const el = $('#plist'); if (el) el.innerHTML = ptsList(); }
@@ -154,9 +258,9 @@ export function exp(){
     a.click();
     a.remove();
     URL.revokeObjectURL(a.href);
-    log('تصدير نسخة احتياطية');
-    toast('تم تصدير النسخة');
-  } catch (e){ toast('تعذر التصدير'); }
+    log('log.export');
+    toast(t('pts.exportDone'));
+  } catch (e){ toast(t('pts.exportBad')); }
 }
 
 export function impf(input){
@@ -170,96 +274,103 @@ export function impf(input){
       S.pts = data.pts;
       S.log = Array.isArray(data.log) ? data.log : [];
       save();
-      log('استيراد نسخة احتياطية');
-      toast('تم الاستيراد');
+      log('log.import');
+      toast(t('pts.importDone'));
       R();
-    } catch (e){ toast('ملف غير صالح'); }
+    } catch (e){ toast(t('pts.importBad')); }
   };
   r.readAsText(f);
 }
 
 /* ------------------------------------------------------------------------ tabs */
+function emptyNote(msg, action){
+  return `<div class="card" style="text-align:center;padding:26px"><p style="color:var(--m)">${esc(msg)}</p>${action || ''}</div>`;
+}
+const addFirstBtn = () => `<button type="button" class="b ok" onclick="openAdd()">${esc(t('empty.addFirst'))}</button>`;
+const noteCard = () => `<div class="card" style="font-size:13px;color:var(--m)">${esc(t('note.local'))}</div>`;
+
 export const V = {
   dash(){
     const P = S.pts;
+    if (!P.length) return emptyNote(t('empty.dash'), addFirstBtn()) + noteCard();
     const sg = P.filter(locked).length;
-    const av = P.length ? Math.round(P.reduce((a, p) => a + pct(p), 0) / P.length) : 0;
+    const av = Math.round(P.reduce((a, p) => a + pct(p), 0) / P.length);
     const hi = P.filter(p => news(p) >= NEWS_ALERT).length;
     const crit = P.filter(p => check(p).c.length).length;
     return `<div class="grid">
-      <div class="card stat"><b>${av}%</b>اكتمال التقارير</div>
-      <div class="card stat"><b>${sg}/${P.length}</b>تسليم موقّع</div>
-      <div class="card stat"><b>${hi}</b>NEWS2 مرتفع</div>
-      <div class="card stat"><b>${crit}</b>حقول حرجة ناقصة</div></div>
-    <div class="card"><h3>حالة كل مريض</h3>${P.map((p, i) => {
-      const state = locked(p) ? '✅ موقّع' : p.sig.out ? '⏳ بانتظار المُستلم' : '✏️ مسودة';
+      <div class="card stat"><b>${av}%</b>${esc(t('dash.completion'))}</div>
+      <div class="card stat"><b>${sg}/${P.length}</b>${esc(t('dash.signed'))}</div>
+      <div class="card stat"><b>${hi}</b>${esc(t('dash.high'))}</div>
+      <div class="card stat"><b>${crit}</b>${esc(t('dash.critical'))}</div></div>
+    <div class="card"><h3>${esc(t('dash.statusTitle'))}</h3>${P.map((p, i) => {
+      const state = locked(p) ? t('dash.stateSigned') : p.sig.out ? t('dash.stateAwait') : t('dash.stateDraft');
       return `<div class="pl" role="button" tabindex="0" onclick="go('rep',${i})" onkeydown="if(event.key==='Enter'){go('rep',${i})}" style="margin:9px 0">
-        <div class="row"><span><b>${esc(p.bed)}</b> ${esc(p.name) || '— جديد —'} <small>(${esc(p.nurse)})</small></span><span>${bd(p)} ${state}</span></div>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(p)}" aria-label="اكتمال ${esc(p.bed)}"><i style="width:${pct(p)}%"></i></div></div>`;
-    }).join('')}</div>
-    <div class="card" style="font-size:13px;color:var(--m)">نموذج تجريبي ببيانات وهمية — يعمل داخل المتصفح فقط (حفظ محلي). لا تُدخل بيانات مرضى حقيقية.</div>`;
+        <div class="row"><span><b>${esc(p.bed)}</b> ${esc(p.name) || t('dash.new')} <small>(${esc(p.nurse)})</small></span><span>${bd(p)} ${state}</span></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(p)}" aria-label="${esc(t('dash.progressAria', p.bed))}"><i style="width:${pct(p)}%"></i></div></div>`;
+    }).join('')}</div>` + noteCard();
   },
 
   pts(){
-    return `<div class="card"><h3>توزيع المرضى على الممرضين</h3>
-      <div class="row" style="margin-bottom:6px">
-        <input id="filter" type="search" aria-label="بحث عن مريض" placeholder="ابحث بالسرير/الاسم/MRN..." value="${esc(q)}" oninput="flt(this.value)" style="max-width:260px">
-        <span><button type="button" class="b g" onclick="exp()">⬇️ تصدير نسخة</button>
-        <button type="button" class="b g" onclick="$('#impf').click()">⬆️ استيراد</button>
-        <input id="impf" type="file" accept="application/json" hidden onchange="impf(this)"></span>
-      </div>
-      <div id="plist">${ptsList()}</div>
-      <button type="button" class="b" onclick="S.pts.push(mk({bed:'ICU-0'+(S.pts.length+1),nurse:U}));save();R()">+ مريض جديد</button>
-      <button type="button" class="b rd" onclick="if(confirm('إعادة البيانات التجريبية؟')){localStorage.removeItem('hv1');location.reload()}">إعادة ضبط</button></div>`;
+    const tools = `<div class="row" style="margin-bottom:6px">
+      <input id="filter" type="search" aria-label="${esc(t('pts.search'))}" placeholder="${esc(t('pts.search'))}" value="${esc(q)}" oninput="flt(this.value)" style="max-width:260px">
+      <span><button type="button" class="b g" onclick="exp()">${esc(t('pts.export'))}</button>
+      <button type="button" class="b g" onclick="$('#impf').click()">${esc(t('pts.import'))}</button>
+      <input id="impf" type="file" accept="application/json" hidden onchange="impf(this)"></span></div>`;
+    const body = S.pts.length ? `<div id="plist">${ptsList()}</div>` : `<p style="color:var(--m)">${esc(t('empty.pts'))}</p>`;
+    return `<div class="card"><h3>${esc(t('pts.title'))}</h3>${tools}${body}
+      <button type="button" class="b" onclick="openAdd()">${esc(t('pts.add'))}</button>
+      <button type="button" class="b rd" onclick="if(confirm('${esc(t('pts.confirmReset'))}')){localStorage.removeItem('hv1');location.reload()}">${esc(t('pts.reset'))}</button></div>`;
   },
 
   rep(){
     const i = sel, p = S.pts[i];
-    if (!p) return '';
+    if (!p) return emptyNote(t('empty.rep'), addFirstBtn());
     const L = locked(p);
     return `<div class="row">
-      <select style="width:auto" aria-label="اختيار المريض" onchange="sel=+this.value;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)} — ${esc(row.name) || 'جديد'}</option>`).join('')}</select>
+      <select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="sel=+this.value;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)} — ${esc(row.name) || esc(t('rep.new'))}</option>`).join('')}</select>
       <span>${bd(p)}</span><span id="nw">${nb(p)}</span></div>
-    <div style="margin:8px 0">${p.prev && !L ? `<button type="button" class="b g" onclick="cp(${i})">📋 نسخ من الوردية السابقة</button>` : ''}${p.prev ? '<small>🟧 الحقول الملوّنة = تغيّرت عن الوردية السابقة</small>' : ''}</div>
-    <div class="card S"><h3>S — الوضع</h3><div class="grid">${F(i, 'name', 'الاسم', { req: 1 })}${F(i, 'age', 'العمر', { t: 'number', req: 1 })}${F(i, 'mrn', 'رقم الملف MRN', { req: 1 })}${F(i, 'bed', 'السرير')}${F(i, 'day', 'يوم الإقامة', { t: 'number' })}${F(i, 'code', 'حالة الإنعاش', { req: 1, sel: ['', 'Full Code', 'DNR', 'DNI'] })}${F(i, 'iso', 'العزل', { sel: ['لا يوجد', 'عزل تماسي', 'عزل رذاذي', 'عزل هوائي'] })}${F(i, 'allergy', 'حساسية دوائية', { req: 1 })}</div><div style="margin-top:6px">${F(i, 'dx', 'التشخيص الرئيسي', { req: 1 })}</div>${C(i, 'falls', 'خطر السقوط')}${C(i, 'press', 'خطر قرحات الضغط')}</div>
-    <div class="card B"><h3>B — الخلفية</h3>${F(i, 'hist', 'التاريخ المرضي/الإجراءات', { ta: 1 })}${F(i, 'meds', 'أدوية حرجة', { ta: 1 })}${F(i, 'lines', 'خطوط/قساطر/أنابيب (النوع، المكان، التاريخ)', { ta: 1 })}</div>
-    <div class="card A"><h3>A — التقييم</h3><div class="grid">${F(i, 'hr', 'النبض', { t: 'number', req: 1 })}${F(i, 'bp', 'الضغط الانقباضي', { t: 'number', req: 1 })}${F(i, 'rr', 'التنفس', { t: 'number', req: 1 })}${F(i, 'spo2', 'SpO₂ %', { t: 'number', req: 1 })}${F(i, 'temp', 'الحرارة', { t: 'number', req: 1 })}</div><small>آخر تحديث للعلامات: ${p.vts ? new Date(p.vts).toLocaleTimeString('en-GB').slice(0, 5) : 'غير مسجل'}</small>${trend(p)}<div style="margin:6px 0">${C(i, 'pain', 'ألم')}${C(i, 'resp', 'أوكسجين/تنفس')}${C(i, 'fluid', 'سوائل')}${C(i, 'wound', 'جرح/ضمادة')}${C(i, 'neuro', 'عصبية')}${C(i, 'nutr', 'تغذية')}</div>${F(i, 'labs', 'مخبرية/أشعة غير طبيعية', { ta: 1 })}</div>
-    <div class="card R"><h3>R — التوصية</h3>${F(i, 'tasks', 'مهام الوردية القادمة (سطر لكل مهمة مع الوقت)', { ta: 1, req: 1 })}${F(i, 'call', 'متى أتصل بالطبيب', { ta: 1, req: 1 })}${C(i, 'pend', 'مهام معلقة')}${C(i, 'wait', 'بانتظار قرار الطبيب')}${C(i, 'edu', 'تثقيف المريض/الأهل')}${F(i, 'note', 'ملاحظة حرة قصيرة')}</div>
-    <div class="card"><h3>✍️ التحقق والتوقيع المزدوج</h3><div id="chk" aria-live="polite"></div>${L ? '' : `<button type="button" class="b g" onclick="chk(${i})">🔎 تحقق قبل التوقيع</button>`}
-    <p>المُسلِّم: ${p.sig.out ? `✅ <b>${esc(p.sig.out.n)}</b> — ${esc(p.sig.out.t)}` : `<button type="button" class="b" onclick="sign(${i},'out')">توقيع المُسلِّم (${esc(U)})</button>`}</p>
-    <p>المُستلم: ${p.sig.in ? `✅ <b>${esc(p.sig.in.n)}</b> — ${esc(p.sig.in.t)}` : `<button type="button" class="b ok" onclick="sign(${i},'in')">توقيع المُستلم (${esc(U)})</button>`}</p>
-    ${L ? '<div class="warn y">🔒 التقرير مقفل. التعديل بإضافة ملحق فقط.</div>' : ''}${(p.add || []).map(a => `<div class="warn y">📎 <b>${esc(a.n)}</b> ${esc(a.t)}: ${esc(a.x)}</div>`).join('')}
-    ${L ? `<label for="ad">ملحق جديد</label><textarea id="ad" placeholder="نص الملحق (Addendum)"></textarea><button type="button" class="b" onclick="addm(${i})">إضافة ملحق</button>` : ''}</div>`;
+    <div style="margin:8px 0">${p.prev && !L ? `<button type="button" class="b g" onclick="cp(${i})">${esc(t('rep.copy'))}</button>` : ''}${p.prev ? `<small>${esc(t('rep.changedNote'))}</small>` : ''}</div>
+    <div class="card S"><h3>${esc(t('sbar.s'))}</h3><div class="grid">${F(i, 'name', t('f.name'), { req: 1 })}${F(i, 'age', t('f.age'), { t: 'number', req: 1 })}${F(i, 'mrn', t('f.mrn'), { req: 1 })}${F(i, 'bed', t('f.bed'))}${F(i, 'day', t('f.day'), { t: 'number' })}${F(i, 'code', t('f.code'), { req: 1, sel: codeOpts() })}${F(i, 'iso', t('f.iso'), { sel: isoOpts() })}${F(i, 'allergy', t('f.allergy'), { req: 1 })}</div><div style="margin-top:6px">${F(i, 'dx', t('f.dx'), { req: 1 })}</div>${C(i, 'falls', t('c.falls'))}${C(i, 'press', t('c.press'))}</div>
+    <div class="card B"><h3>${esc(t('sbar.b'))}</h3>${F(i, 'hist', t('f.hist'), { ta: 1 })}${F(i, 'meds', t('f.meds'), { ta: 1 })}${F(i, 'lines', t('f.lines'), { ta: 1 })}</div>
+    <div class="card A"><h3>${esc(t('sbar.a'))}</h3><div class="grid">${F(i, 'hr', t('f.hr'), { t: 'number', req: 1 })}${F(i, 'bp', t('f.bp'), { t: 'number', req: 1 })}${F(i, 'rr', t('f.rr'), { t: 'number', req: 1 })}${F(i, 'spo2', t('f.spo2'), { t: 'number', req: 1 })}${F(i, 'temp', t('f.temp'), { t: 'number', req: 1 })}</div><small>${p.vts ? new Date(p.vts).toLocaleTimeString('en-GB').slice(0, 5) : '—'}</small>${trend(p)}<div style="margin:6px 0">${C(i, 'pain', t('c.pain'))}${C(i, 'resp', t('c.resp'))}${C(i, 'fluid', t('c.fluid'))}${C(i, 'wound', t('c.wound'))}${C(i, 'neuro', t('c.neuro'))}${C(i, 'nutr', t('c.nutr'))}</div>${F(i, 'labs', t('f.labs'), { ta: 1 })}</div>
+    <div class="card R"><h3>${esc(t('sbar.r'))}</h3>${F(i, 'tasks', t('f.tasks'), { ta: 1, req: 1 })}${F(i, 'call', t('f.call'), { ta: 1, req: 1 })}${C(i, 'pend', t('c.pend'))}${C(i, 'wait', t('c.wait'))}${C(i, 'edu', t('c.edu'))}${F(i, 'note', t('f.note'))}</div>
+    <div class="card"><h3>${esc(t('ver.title'))}</h3><div id="chk" aria-live="polite"></div>${L ? '' : `<button type="button" class="b g" onclick="chk(${i})">${esc(t('ver.check'))}</button>`}
+    <p>${esc(t('ver.giver'))}: ${p.sig.out ? `✅ <b>${esc(p.sig.out.n)}</b> — ${esc(p.sig.out.t)}` : `<button type="button" class="b" onclick="sign(${i},'out')">${esc(t('ver.signOut'))} (${esc(U)})</button>`}</p>
+    <p>${esc(t('ver.receiver'))}: ${p.sig.in ? `✅ <b>${esc(p.sig.in.n)}</b> — ${esc(p.sig.in.t)}` : `<button type="button" class="b ok" onclick="sign(${i},'in')">${esc(t('ver.signIn'))} (${esc(U)})</button>`}</p>
+    ${L ? `<div class="warn y">${esc(t('ver.locked'))}</div>` : ''}${(p.add || []).map(a => `<div class="warn y">📎 <b>${esc(a.n)}</b> ${esc(a.t)}: ${esc(a.x)}</div>`).join('')}
+    ${L ? `<label for="ad">${esc(t('ver.addLabel'))}</label><textarea id="ad" placeholder="${esc(t('ver.addPlaceholder'))}"></textarea><button type="button" class="b" onclick="addm(${i})">${esc(t('ver.addBtn'))}</button>` : ''}</div>`;
   },
 
   bed(){
     const p = S.pts[sel], i = sel;
-    if (!p) return '';
+    if (!p) return emptyNote(t('empty.bed'), addFirstBtn());
     const T = [
-      ['S', 'الوضع', `<b>${esc(p.name)}</b>، ${esc(p.age)} سنة — ${esc(p.bed)}<br>${esc(p.dx)}<br>إنعاش: <b>${esc(p.code) || '—'}</b> | عزل: ${esc(p.iso)}<br>حساسية: <b style="color:var(--r)">${esc(p.allergy) || '—'}</b><br>${bd(p)}`],
-      ['B', 'الخلفية', `${esc(p.hist)}<br>أدوية: ${esc(p.meds)}<br>خطوط: ${esc(p.lines)}`],
-      ['A', 'التقييم', `${nb(p)}<br>نبض ${esc(p.hr)} | ضغط ${esc(p.bp)} | تنفس ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | حرارة ${esc(p.temp)}<br>${esc(p.labs)}`],
-      ['R', 'التوصية', `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>اتصل بالطبيب:</b> ${esc(p.call)}`]
+      ['S', t('sbar.s'), `<b>${esc(p.name)}</b>، ${esc(p.age)} — ${esc(p.bed)}<br>${esc(p.dx)}<br><b>${esc(p.code) || '—'}</b> | ${esc(isoLabel(p.iso))}<br>${esc(t('f.allergy'))}: <b style="color:var(--r)">${esc(p.allergy) || '—'}</b><br>${bd(p)}`],
+      ['B', t('sbar.b'), `${esc(p.hist)}<br>${esc(t('f.meds'))}: ${esc(p.meds)}<br>${esc(t('f.lines'))}: ${esc(p.lines)}`],
+      ['A', t('sbar.a'), `${nb(p)}<br>${esc(t('f.hr'))} ${esc(p.hr)} | ${esc(t('f.bp'))} ${esc(p.bp)} | RR ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | T ${esc(p.temp)}<br>${esc(p.labs)}`],
+      ['R', t('sbar.r'), `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>${esc(t('f.call'))}:</b> ${esc(p.call)}`]
     ];
-    const [k, t, h] = T[st];
-    return `<div class="row noprint"><select style="width:auto" aria-label="اختيار المريض" onchange="sel=+this.value;st=0;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>الخطوة ${st + 1}/4</b></div><div class="big"><div class="card ${k}"><h3 style="font-size:24px">${k} — ${t}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="st--;R()">▶ السابق</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="st++;R()">التالي ◀</button></div><small>اسأل المريض في كل خطوة: "هل هذا صحيح؟ هل تريد إضافة شيء؟"</small>`;
+    const [k, title, h] = T[st];
+    return `<div class="row noprint"><select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="sel=+this.value;st=0;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>${esc(t('bed.step', st + 1))}</b></div><div class="big"><div class="card ${k}"><h3 style="font-size:24px">${k} — ${esc(title)}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="st--;R()">${esc(t('bed.prev'))}</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="st++;R()">${esc(t('bed.next'))}</button></div><small>${esc(t('bed.tip'))}</small>`;
   },
 
   prn(){
     const P = S.pts.filter(p => pf === 'all' || p.nurse === pf);
+    if (!S.pts.length) return emptyNote(t('empty.prn'), addFirstBtn());
     const printBadges = html => html.replace(/class="bg/g, 'style="border:1px solid #000;color:#000;background:#fff" class="bg');
-    const a4 = `<h3 style="text-align:center">ملخص الجناح — Ward Summary</h3><p style="font-size:12px">الجناح: ICU | التاريخ: ${ts()} | الممرض: ${pf === 'all' ? 'الكل' : esc(pf)}</p><table><thead><tr><th>السرير</th><th>الاسم/العمر</th><th>التشخيص</th><th>الشارات</th><th>أهم مهمة قادمة</th><th>NEWS2</th></tr></thead><tbody>${P.map(p => `<tr><td><b>${esc(p.bed)}</b></td><td>${esc(p.name)} / ${esc(p.age)}</td><td>${esc(p.dx)}</td><td>${printBadges(bd(p))}</td><td>${esc(p.tasks.split('\n')[0])}</td><td>${news(p)}</td></tr>`).join('')}</tbody></table><p style="font-size:11px">المُسلِّم: ........... المُستلم: ...........</p>`;
-    const a5 = P.map(p => `<div class="a5"><h4><span>${esc(p.bed)} — ${esc(p.name)} (${esc(p.age)})</span><span class="qr" aria-hidden="true"></span></h4><div>${printBadges(bd(p))} | MRN ${esc(p.mrn)}</div><div><b>S:</b> ${esc(p.dx)} — يوم ${esc(p.day)} — ${esc(p.code)} — عزل: ${esc(p.iso)} — حساسية: <b>${esc(p.allergy)}</b></div><div><b>B:</b> ${esc(p.meds)} | ${esc(p.lines)}</div><div><b>A:</b> HR ${esc(p.hr)} BP ${esc(p.bp)} RR ${esc(p.rr)} SpO₂ ${esc(p.spo2)} T ${esc(p.temp)} (NEWS2 ${news(p)})</div><div><b>R:</b> ${esc(p.tasks).replace(/\n/g, ' ⟵ ')} | <b>اتصل:</b> ${esc(p.call)}</div><div class="bx">ملاحظات يدوية:</div><small>طُبعت: ${ts()} — صالحة حتى نهاية الوردية</small></div>`).join('');
-    return `<div class="card noprint"><div class="row"><span>الممرض: <select style="width:auto" aria-label="تصفية حسب الممرض" onchange="pf=this.value;R()"><option value="all">الكل</option>${NU.map(n => `<option ${n === pf ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></span><span><button type="button" class="b ${pm === 'a4' ? '' : 'g'}" onclick="pm='a4';R()">A4 ملخص</button><button type="button" class="b ${pm === 'a5' ? '' : 'g'}" onclick="pm='a5';R()">A5 بطاقات</button><button type="button" class="b ok" onclick="pr()">🖨️ طباعة</button></span></div></div><div class="paper">${pm === 'a4' ? a4 : a5}</div>`;
+    const a4 = `<h3 style="text-align:center">${esc(t('prn.wardTitle'))}</h3><p style="font-size:12px">${esc(t('prn.wardLine', ts(), pf === 'all' ? t('prn.all') : pf))}</p><table><thead><tr><th>${esc(t('tbl.bed'))}</th><th>${esc(t('tbl.nameAge'))}</th><th>${esc(t('tbl.dx'))}</th><th>${esc(t('tbl.badges'))}</th><th>${esc(t('tbl.task'))}</th><th>${esc(t('tbl.news'))}</th></tr></thead><tbody>${P.map(p => `<tr><td><b>${esc(p.bed)}</b></td><td>${esc(p.name)} / ${esc(p.age)}</td><td>${esc(p.dx)}</td><td>${printBadges(bd(p))}</td><td>${esc(p.tasks.split('\n')[0])}</td><td>${news(p)}</td></tr>`).join('')}</tbody></table><p style="font-size:11px">${esc(t('prn.sig'))}</p>`;
+    const a5 = P.map(p => `<div class="a5"><h4><span>${esc(p.bed)} — ${esc(p.name)} (${esc(p.age)})</span><span class="qr" aria-hidden="true"></span></h4><div>${printBadges(bd(p))} | MRN ${esc(p.mrn)}</div><div><b>S:</b> ${esc(p.dx)} — ${esc(p.day)} — ${esc(p.code)} — ${esc(isoLabel(p.iso))} — ${esc(t('f.allergy'))}: <b>${esc(p.allergy)}</b></div><div><b>B:</b> ${esc(p.meds)} | ${esc(p.lines)}</div><div><b>A:</b> HR ${esc(p.hr)} BP ${esc(p.bp)} RR ${esc(p.rr)} SpO₂ ${esc(p.spo2)} T ${esc(p.temp)} (NEWS2 ${news(p)})</div><div><b>R:</b> ${esc(p.tasks).replace(/\n/g, ' ⟵ ')} | <b>${esc(t('f.call'))}:</b> ${esc(p.call)}</div><div class="bx">${esc(t('prn.manualNotes'))}</div><small>${esc(t('prn.printed', ts()))}</small></div>`).join('');
+    return `<div class="card noprint"><div class="row"><span>${esc(t('prn.nurse'))} <select style="width:auto" aria-label="${esc(t('prn.nurse'))}" onchange="pf=this.value;R()"><option value="all">${esc(t('prn.all'))}</option>${NU.map(n => `<option ${n === pf ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></span><span><button type="button" class="b ${pm === 'a4' ? '' : 'g'}" onclick="pm='a4';R()">${esc(t('prn.a4'))}</button><button type="button" class="b ${pm === 'a5' ? '' : 'g'}" onclick="pm='a5';R()">${esc(t('prn.a5'))}</button><button type="button" class="b ok" onclick="pr()">${esc(t('prn.print'))}</button></span></div></div><div class="paper">${pm === 'a4' ? a4 : a5}</div>`;
   },
 
   aud(){
-    return `<div class="card"><h3>سجل التدقيق (من فتح/عدّل/وقّع/طبع)</h3><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th></tr></thead><tbody>${S.log.map(l => `<tr><td>${esc(l.t)}</td><td>${esc(l.u)}</td><td>${esc(l.a)}</td></tr>`).join('') || '<tr><td colspan="3">لا سجلات بعد</td></tr>'}</tbody></table></div>`;
+    const action = l => l.k ? t(l.k) + (l.bed ? ' — ' + l.bed : '') : (l.a || '');
+    return `<div class="card"><h3>${esc(t('aud.title'))}</h3><table><thead><tr><th>${esc(t('aud.time'))}</th><th>${esc(t('aud.user'))}</th><th>${esc(t('aud.action'))}</th></tr></thead><tbody>${S.log.map(l => `<tr><td>${esc(l.t)}</td><td>${esc(l.u)}</td><td>${esc(action(l))}</td></tr>`).join('') || `<tr><td colspan="3">${esc(t('aud.none'))}</td></tr>`}</tbody></table></div>`;
   }
 };
 
 export function pr(){
-  log('طباعة ' + (pm === 'a4' ? 'A4' : 'A5'));
+  log('log.print');
   let s = document.getElementById('pg');
   if (!s){ s = document.createElement('style'); s.id = 'pg'; document.head.appendChild(s); }
   s.textContent = '@page{size:' + (pm === 'a4' ? 'A4' : 'A5') + ';margin:10mm}';

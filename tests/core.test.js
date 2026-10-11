@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { esc, mk, news, pct, locked, bd, dc, check, trimLog, NEWS_ALERT } from '../src/core.js';
+import { setLang } from '../src/i18n.js';
+
+setLang('ar'); // badge/iso assertions below expect the Arabic labels
 
 // A record with every required field filled.
 const full = () => mk({ name: 'محمد', age: 67, mrn: '100231', dx: 'التهاب رئوي', code: 'Full Code', allergy: 'لا يوجد', hr: 80, bp: 120, rr: 16, spo2: 98, temp: 37, tasks: 'مهمة', call: 'SpO2<90' });
@@ -93,8 +96,8 @@ test('dc flags fields that changed from the previous shift', () => {
 
 test('check blocks signing on missing critical fields', () => {
   const { c } = check(mk({ hr: 80, bp: 120, rr: 16, spo2: 98, temp: 37 }));
-  assert.ok(c.some(x => x.includes('الحساسية')));
-  assert.ok(c.some(x => x.includes('الإنعاش')));
+  assert.ok(c.includes('msg.allergy'));
+  assert.ok(c.includes('msg.code'));
 });
 
 test('check is clear for a complete record', () => {
@@ -106,19 +109,19 @@ test('check warns on stale vitals', () => {
   const p = full();
   p.vts = Date.now() - 5 * 3600e3;
   const { y } = check(p, Date.now());
-  assert.ok(y.some(x => x.includes('قديمة')));
+  assert.ok(y.includes('msg.staleVitals'));
 });
 
 test('check warns when vitals have no recorded time', () => {
   const { y } = check(full());
-  assert.ok(y.some(x => x.includes('غير مسجل')));
+  assert.ok(y.includes('msg.noVitalsTime'));
 });
 
 test('check escalates a high NEWS2', () => {
   const p = full();
   p.rr = 25; p.spo2 = 90;
   assert.ok(news(p) >= NEWS_ALERT);
-  assert.ok(check(p).y.some(x => x.includes('NEWS2')));
+  assert.ok(check(p).y.includes('msg.highNews'));
 });
 
 test('trimLog caps the audit log', () => {

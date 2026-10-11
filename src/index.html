@@ -4,10 +4,19 @@
 <meta name="theme-color" content="#0b6e8a">
 <title>تسليم التمريض | Bedside Handover</title>
 <style>/*__STYLES__*/</style></head><body>
-<a class="skip noprint" href="#m">تخطَّ إلى المحتوى</a>
-<header class="noprint"><h1>🏥 تسليم التمريض عند السرير</h1>
-<label for="usr">المستخدم:</label><select id="usr" aria-label="المستخدم الحالي" onchange="setUser(this.value);R()"></select>
-<span id="sv" role="status" aria-live="polite">✓ جاهز</span></header>
+<a class="skip noprint" id="skiplink" href="#m">تخطَّ إلى المحتوى</a>
+<header class="noprint">
+  <h1 id="appTitle">🏥 تسليم التمريض عند السرير</h1>
+  <span class="langsw" role="group" aria-label="Language / اللغة">
+    <button type="button" id="lang-ar" aria-label="العربية" onclick="switchLang('ar')">ع</button>
+    <button type="button" id="lang-en" aria-label="English" onclick="switchLang('en')">EN</button>
+  </span>
+  <label id="usrlab" for="usr">المستخدم:</label>
+  <select id="usr" aria-label="المستخدم الحالي" onchange="setUser(this.value);R()"></select>
+  <span id="sv" role="status" aria-live="polite">✓ جاهز</span>
+</header>
 <nav class="noprint" id="nav" role="tablist" aria-label="أقسام التطبيق"></nav>
-<main id="m" tabindex="-1"></main><div id="toast" role="status" aria-live="polite"></div>
+<main id="m" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="adddlg" class="noprint" aria-labelledby="addTitle"></dialog>
 <script>/*__SCRIPT__*/</script></body></html>

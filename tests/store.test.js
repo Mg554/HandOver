@@ -18,10 +18,8 @@ test('normalize repairs malformed collections', () => {
   assert.deepEqual(p.vhist, []);
 });
 
-test('store falls back to demo patients when storage is unavailable', () => {
+test('store starts with zero patients (no demo seeding)', () => {
   assert.ok(Array.isArray(S.pts));
-  assert.equal(S.pts.length, 4);
+  assert.equal(S.pts.length, 0);
   assert.ok(Array.isArray(S.log));
-  // Every seeded record is normalized to the full shape.
-  for (const p of S.pts) assert.ok(Array.isArray(p.vhist));
 });
