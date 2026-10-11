@@ -1,7 +1,7 @@
 // ui.js — rendering and interactions. Functions used by inline HTML handlers must
 // stay top-level so they remain global in the bundled classic script.
-import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel } from './core.js';
-import { S, U, save, log } from './store.js';
+import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel, MED_CATS, ASSESS_KEYS, RECO_KEYS, TUBE_KEYS, medsText, linesText, assessText, recoText } from './core.js';
+import { S, U, save, log, normalize } from './store.js';
 import { $, toast } from './dom.js';
 import { t, getLang, setLang, isRTL, LANG_KEY } from './i18n.js';
 
@@ -95,6 +95,110 @@ export function E(i, k, v){
   if (!edited[p.bed]){ edited[p.bed] = 1; log('log.edit', p); }
   else save();
 }
+
+/* ------------------------------------------- structured (categorized) inputs */
+const at = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
+function setPath(o, path, v){ const ks = path.split('.'); let c = o; for (let j = 0; j < ks.length - 1; j++) c = c[ks[j]]; c[ks[ks.length - 1]] = v; }
+const medCatKey = c => MED_CATS.includes(c) ? t('med.cat.' + c) : null;
+const selOpts = (pairs, cur) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+// Critical medications: dynamic, per-category groups with add/remove rows.
+function medsHTML(i){
+  const p = S.pts[i], L = locked(p), gs = p.meds || [];
+  const groups = gs.map((g, gi) => {
+    const preset = medCatKey(g.cat);
+    const label = preset
+      ? `<b>${esc(preset)}</b>`
+      : `<input style="max-width:190px" value="${esc(g.label || '')}" placeholder="${esc(t('med.cat.custom'))}" ${L ? 'disabled' : ''} oninput="medCatName(${i},${gi},this.value)">`;
+    const rows = (g.items || []).map((nm, ri) => `<div class="row" style="margin:3px 0">
+      <input value="${esc(nm)}" placeholder="${esc(t('med.placeholder'))}" ${L ? 'disabled' : ''} oninput="medSet(${i},${gi},${ri},this.value)">
+      <button type="button" class="b g" ${L ? 'disabled' : ''} aria-label="${esc(t('med.removeRow'))}" onclick="medRowDel(${i},${gi},${ri})">✕</button></div>`).join('');
+    return `<div class="subgrp"><div class="row"><span>${label}</span><button type="button" class="b g" ${L ? 'disabled' : ''} onclick="medCatDel(${i},${gi})" aria-label="${esc(t('med.removeCat'))}">✕</button></div>${rows}
+      <button type="button" class="b" ${L ? 'disabled' : ''} onclick="medRowAdd(${i},${gi})">+ ${esc(t('med.addRow'))}</button></div>`;
+  }).join('') || `<p style="color:var(--m)">${esc(t('med.none'))}</p>`;
+  const avail = MED_CATS.filter(c => !gs.some(g => g.cat === c));
+  const addCtrl = L ? '' : `<div class="row" style="margin-top:6px">
+    <select id="mednewcat_${i}" style="max-width:190px">${avail.map(c => `<option value="${c}">${esc(t('med.cat.' + c))}</option>`).join('')}<option value="__custom">${esc(t('med.cat.custom'))}</option></select>
+    <button type="button" class="b" onclick="medCatAdd(${i}, document.getElementById('mednewcat_${i}').value)">+ ${esc(t('med.addGroup'))}</button></div>`;
+  return groups + addCtrl;
+}
+
+function tubeRow(i, k, L){
+  const tb = S.pts[i].lines.tubes[k];
+  return `<div class="row" style="margin:3px 0">
+    <label class="ck"><input type="checkbox" ${tb.on ? 'checked' : ''} ${L ? 'disabled' : ''} onchange="ENT(${i},'lines.tubes.${k}.on',this.checked ? 1 : 0)">${esc(t('lines.tube.' + k))}</label>
+    <span style="display:flex;gap:6px;align-items:center">
+      <input style="width:96px" placeholder="${esc(t('lines.size'))}" value="${esc(tb.size)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.size',this.value)">
+      <input style="width:150px" type="date" aria-label="${esc(t('lines.date'))}" value="${esc(tb.date)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.date',this.value)">
+    </span></div>`;
+}
+
+// Lines / drains / tubes: structured selects + per-tube size/date.
+function linesHTML(i){
+  const p = S.pts[i], l = p.lines, L = locked(p), d = L ? 'disabled' : '';
+  const cvc = selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc);
+  const art = selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site);
+  const side = selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], l.art.side);
+  const drain = selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site);
+  return `<div class="grid">
+    <div><label>${esc(t('lines.cvc'))}</label><select ${d} onchange="EN(${i},'lines.cvc',this.value)">${cvc}</select></div>
+    <div><label>${esc(t('lines.piv'))}</label><input ${d} value="${esc(l.piv)}" oninput="EN(${i},'lines.piv',this.value)"></div>
+    <div><label>${esc(t('lines.art'))}</label><select ${d} onchange="EN(${i},'lines.art.site',this.value)">${art}</select></div>
+    <div><label>${esc(t('lines.side'))}</label><select ${d} onchange="EN(${i},'lines.art.side',this.value)">${side}</select></div>
+    <div><label>${esc(t('lines.drain'))}</label><select ${d} onchange="EN(${i},'lines.drain.site',this.value)">${drain}</select></div>
+    <div><label>${esc(t('lines.drain.note'))}</label><input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)"></div>
+  </div>
+  <div class="tubewrap">${TUBE_KEYS.map(k => tubeRow(i, k, L)).join('')}</div>
+  <div style="margin-top:6px"><label>${esc(t('lines.note'))}</label><textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea></div>`;
+}
+
+// Assessment / recommendation: split items, each with its own editable note box.
+function flagHTML(i, group, key, label){
+  const L = locked(S.pts[i]);
+  const x = (S.pts[i][group] && S.pts[i][group][key]) || { on: 0, note: '' };
+  const box = x.on
+    ? `<input class="noteinput" placeholder="${esc(t('note.add'))}" value="${esc(x.note)}" ${L ? 'disabled' : ''} oninput="EN(${i},'${group}.${key}.note',this.value)">`
+    : '';
+  return `<div class="flagrow"><label class="ck"><input type="checkbox" ${x.on ? 'checked' : ''} ${L ? 'disabled' : ''} onchange="ENT(${i},'${group}.${key}.on',this.checked ? 1 : 0)">${esc(label)}</label>${box}</div>`;
+}
+const assessHTML = i => ASSESS_KEYS.map(k => flagHTML(i, 'assess', k, t('c.' + k))).join('');
+const recoHTML = i => RECO_KEYS.map(k => flagHTML(i, 'reco', k, t('c.' + k))).join('');
+
+function sectionId(path){
+  if (path.startsWith('assess')) return 'assessbox';
+  if (path.startsWith('reco')) return 'recobox';
+  if (path.startsWith('lines')) return 'linesbox';
+  return null;
+}
+function refreshBox(id, html){ const e = $('#' + id); if (e) e.innerHTML = html; }
+
+// Set a nested value (meds/lines/assess/reco) without re-rendering (keeps focus).
+export function EN(i, path, v){
+  const p = S.pts[i]; if (locked(p)) return;
+  setPath(p, path, v);
+  if (!edited[p.bed]){ edited[p.bed] = 1; log('log.edit', p); } else save();
+}
+
+// Set a toggle value and refresh just the affected section (show/hide note boxes).
+export function ENT(i, path, v){
+  const p = S.pts[i];
+  if (locked(p)) return;
+  setPath(p, path, v);
+  save();
+  const id = sectionId(path), e = id && $('#' + id);
+  if (e) e.innerHTML = id === 'assessbox' ? assessHTML(i) : id === 'recobox' ? recoHTML(i) : linesHTML(i);
+}
+
+function refreshMeds(i){ const e = $('#medbox'); if (e) e.innerHTML = medsHTML(i); }
+export function medSet(i, gi, ri, v){ S.pts[i].meds[gi].items[ri] = v; save(); }
+export function medRowAdd(i, gi){ S.pts[i].meds[gi].items.push(''); save(); refreshMeds(i); }
+export function medRowDel(i, gi, ri){ S.pts[i].meds[gi].items.splice(ri, 1); save(); refreshMeds(i); }
+export function medCatAdd(i, cat){
+  S.pts[i].meds.push(cat === '__custom' ? { cat: '', label: '', items: [''] } : { cat, label: '', items: [''] });
+  save(); refreshMeds(i);
+}
+export function medCatDel(i, gi){ S.pts[i].meds.splice(gi, 1); save(); refreshMeds(i); }
+export function medCatName(i, gi, v){ S.pts[i].meds[gi].label = v; save(); }
 
 // Record a vitals snapshot (used for the NEWS2 trend strip).
 export function pushSnap(p){
@@ -271,7 +375,7 @@ export function impf(input){
     try {
       const data = JSON.parse(r.result);
       if (!data || !Array.isArray(data.pts)) throw new Error('bad backup');
-      S.pts = data.pts;
+      S.pts = data.pts.map(normalize);
       S.log = Array.isArray(data.log) ? data.log : [];
       save();
       log('log.import');
@@ -331,9 +435,9 @@ export const V = {
       <span>${bd(p)}</span><span id="nw">${nb(p)}</span></div>
     <div style="margin:8px 0">${p.prev && !L ? `<button type="button" class="b g" onclick="cp(${i})">${esc(t('rep.copy'))}</button>` : ''}${p.prev ? `<small>${esc(t('rep.changedNote'))}</small>` : ''}</div>
     <div class="card S"><h3>${esc(t('sbar.s'))}</h3><div class="grid">${F(i, 'name', t('f.name'), { req: 1 })}${F(i, 'age', t('f.age'), { t: 'number', req: 1 })}${F(i, 'mrn', t('f.mrn'), { req: 1 })}${F(i, 'bed', t('f.bed'))}${F(i, 'day', t('f.day'), { t: 'number' })}${F(i, 'code', t('f.code'), { req: 1, sel: codeOpts() })}${F(i, 'iso', t('f.iso'), { sel: isoOpts() })}${F(i, 'allergy', t('f.allergy'), { req: 1 })}</div><div style="margin-top:6px">${F(i, 'dx', t('f.dx'), { req: 1 })}</div>${C(i, 'falls', t('c.falls'))}${C(i, 'press', t('c.press'))}</div>
-    <div class="card B"><h3>${esc(t('sbar.b'))}</h3>${F(i, 'hist', t('f.hist'), { ta: 1 })}${F(i, 'meds', t('f.meds'), { ta: 1 })}${F(i, 'lines', t('f.lines'), { ta: 1 })}</div>
-    <div class="card A"><h3>${esc(t('sbar.a'))}</h3><div class="grid">${F(i, 'hr', t('f.hr'), { t: 'number', req: 1 })}${F(i, 'bp', t('f.bp'), { t: 'number', req: 1 })}${F(i, 'rr', t('f.rr'), { t: 'number', req: 1 })}${F(i, 'spo2', t('f.spo2'), { t: 'number', req: 1 })}${F(i, 'temp', t('f.temp'), { t: 'number', req: 1 })}</div><small>${p.vts ? new Date(p.vts).toLocaleTimeString('en-GB').slice(0, 5) : '—'}</small>${trend(p)}<div style="margin:6px 0">${C(i, 'pain', t('c.pain'))}${C(i, 'resp', t('c.resp'))}${C(i, 'fluid', t('c.fluid'))}${C(i, 'wound', t('c.wound'))}${C(i, 'neuro', t('c.neuro'))}${C(i, 'nutr', t('c.nutr'))}</div>${F(i, 'labs', t('f.labs'), { ta: 1 })}</div>
-    <div class="card R"><h3>${esc(t('sbar.r'))}</h3>${F(i, 'tasks', t('f.tasks'), { ta: 1, req: 1 })}${F(i, 'call', t('f.call'), { ta: 1, req: 1 })}${C(i, 'pend', t('c.pend'))}${C(i, 'wait', t('c.wait'))}${C(i, 'edu', t('c.edu'))}${F(i, 'note', t('f.note'))}</div>
+    <div class="card B"><h3>${esc(t('sbar.b'))}</h3>${F(i, 'hist', t('f.hist'), { ta: 1 })}<h4 class="subh">${esc(t('f.meds'))}</h4><div id="medbox">${medsHTML(i)}</div><h4 class="subh">${esc(t('f.lines'))}</h4><div id="linesbox">${linesHTML(i)}</div></div>
+    <div class="card A"><h3>${esc(t('sbar.a'))}</h3><div class="grid">${F(i, 'hr', t('f.hr'), { t: 'number', req: 1 })}${F(i, 'bp', t('f.bp'), { t: 'number', req: 1 })}${F(i, 'rr', t('f.rr'), { t: 'number', req: 1 })}${F(i, 'spo2', t('f.spo2'), { t: 'number', req: 1 })}${F(i, 'temp', t('f.temp'), { t: 'number', req: 1 })}</div><small>${p.vts ? new Date(p.vts).toLocaleTimeString('en-GB').slice(0, 5) : '—'}</small>${trend(p)}<div style="margin:6px 0" id="assessbox">${assessHTML(i)}</div>${F(i, 'labs', t('f.labs'), { ta: 1 })}</div>
+    <div class="card R"><h3>${esc(t('sbar.r'))}</h3>${F(i, 'tasks', t('f.tasks'), { ta: 1, req: 1 })}${F(i, 'call', t('f.call'), { ta: 1, req: 1 })}<div id="recobox">${recoHTML(i)}</div>${F(i, 'note', t('f.note'))}</div>
     <div class="card"><h3>${esc(t('ver.title'))}</h3><div id="chk" aria-live="polite"></div>${L ? '' : `<button type="button" class="b g" onclick="chk(${i})">${esc(t('ver.check'))}</button>`}
     <p>${esc(t('ver.giver'))}: ${p.sig.out ? `✅ <b>${esc(p.sig.out.n)}</b> — ${esc(p.sig.out.t)}` : `<button type="button" class="b" onclick="sign(${i},'out')">${esc(t('ver.signOut'))} (${esc(U)})</button>`}</p>
     <p>${esc(t('ver.receiver'))}: ${p.sig.in ? `✅ <b>${esc(p.sig.in.n)}</b> — ${esc(p.sig.in.t)}` : `<button type="button" class="b ok" onclick="sign(${i},'in')">${esc(t('ver.signIn'))} (${esc(U)})</button>`}</p>
@@ -346,9 +450,9 @@ export const V = {
     if (!p) return emptyNote(t('empty.bed'), addFirstBtn());
     const T = [
       ['S', t('sbar.s'), `<b>${esc(p.name)}</b>، ${esc(p.age)} — ${esc(p.bed)}<br>${esc(p.dx)}<br><b>${esc(p.code) || '—'}</b> | ${esc(isoLabel(p.iso))}<br>${esc(t('f.allergy'))}: <b style="color:var(--r)">${esc(p.allergy) || '—'}</b><br>${bd(p)}`],
-      ['B', t('sbar.b'), `${esc(p.hist)}<br>${esc(t('f.meds'))}: ${esc(p.meds)}<br>${esc(t('f.lines'))}: ${esc(p.lines)}`],
-      ['A', t('sbar.a'), `${nb(p)}<br>${esc(t('f.hr'))} ${esc(p.hr)} | ${esc(t('f.bp'))} ${esc(p.bp)} | RR ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | T ${esc(p.temp)}<br>${esc(p.labs)}`],
-      ['R', t('sbar.r'), `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>${esc(t('f.call'))}:</b> ${esc(p.call)}`]
+      ['B', t('sbar.b'), `${esc(p.hist)}<br>${esc(t('f.meds'))}: ${esc(medsText(p))}<br>${esc(t('f.lines'))}: ${esc(linesText(p))}`],
+      ['A', t('sbar.a'), `${nb(p)}<br>${esc(t('f.hr'))} ${esc(p.hr)} | ${esc(t('f.bp'))} ${esc(p.bp)} | RR ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | T ${esc(p.temp)}<br>${esc(p.labs)}${assessText(p) ? '<br>' + esc(assessText(p)) : ''}`],
+      ['R', t('sbar.r'), `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>${esc(t('f.call'))}:</b> ${esc(p.call)}${recoText(p) ? '<br>' + esc(recoText(p)) : ''}`]
     ];
     const [k, title, h] = T[st];
     return `<div class="row noprint"><select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="sel=+this.value;st=0;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>${esc(t('bed.step', st + 1))}</b></div><div class="big"><div class="card ${k}"><h3 style="font-size:24px">${k} — ${esc(title)}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="st--;R()">${esc(t('bed.prev'))}</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="st++;R()">${esc(t('bed.next'))}</button></div><small>${esc(t('bed.tip'))}</small>`;
@@ -359,7 +463,7 @@ export const V = {
     if (!S.pts.length) return emptyNote(t('empty.prn'), addFirstBtn());
     const printBadges = html => html.replace(/class="bg/g, 'style="border:1px solid #000;color:#000;background:#fff" class="bg');
     const a4 = `<h3 style="text-align:center">${esc(t('prn.wardTitle'))}</h3><p style="font-size:12px">${esc(t('prn.wardLine', ts(), pf === 'all' ? t('prn.all') : pf))}</p><table><thead><tr><th>${esc(t('tbl.bed'))}</th><th>${esc(t('tbl.nameAge'))}</th><th>${esc(t('tbl.dx'))}</th><th>${esc(t('tbl.badges'))}</th><th>${esc(t('tbl.task'))}</th><th>${esc(t('tbl.news'))}</th></tr></thead><tbody>${P.map(p => `<tr><td><b>${esc(p.bed)}</b></td><td>${esc(p.name)} / ${esc(p.age)}</td><td>${esc(p.dx)}</td><td>${printBadges(bd(p))}</td><td>${esc(p.tasks.split('\n')[0])}</td><td>${news(p)}</td></tr>`).join('')}</tbody></table><p style="font-size:11px">${esc(t('prn.sig'))}</p>`;
-    const a5 = P.map(p => `<div class="a5"><h4><span>${esc(p.bed)} — ${esc(p.name)} (${esc(p.age)})</span><span class="qr" aria-hidden="true"></span></h4><div>${printBadges(bd(p))} | MRN ${esc(p.mrn)}</div><div><b>S:</b> ${esc(p.dx)} — ${esc(p.day)} — ${esc(p.code)} — ${esc(isoLabel(p.iso))} — ${esc(t('f.allergy'))}: <b>${esc(p.allergy)}</b></div><div><b>B:</b> ${esc(p.meds)} | ${esc(p.lines)}</div><div><b>A:</b> HR ${esc(p.hr)} BP ${esc(p.bp)} RR ${esc(p.rr)} SpO₂ ${esc(p.spo2)} T ${esc(p.temp)} (NEWS2 ${news(p)})</div><div><b>R:</b> ${esc(p.tasks).replace(/\n/g, ' ⟵ ')} | <b>${esc(t('f.call'))}:</b> ${esc(p.call)}</div><div class="bx">${esc(t('prn.manualNotes'))}</div><small>${esc(t('prn.printed', ts()))}</small></div>`).join('');
+    const a5 = P.map(p => `<div class="a5"><h4><span>${esc(p.bed)} — ${esc(p.name)} (${esc(p.age)})</span><span class="qr" aria-hidden="true"></span></h4><div>${printBadges(bd(p))} | MRN ${esc(p.mrn)}</div><div><b>S:</b> ${esc(p.dx)} — ${esc(p.day)} — ${esc(p.code)} — ${esc(isoLabel(p.iso))} — ${esc(t('f.allergy'))}: <b>${esc(p.allergy)}</b></div><div><b>B:</b> ${esc(medsText(p))} | ${esc(linesText(p))}</div><div><b>A:</b> HR ${esc(p.hr)} BP ${esc(p.bp)} RR ${esc(p.rr)} SpO₂ ${esc(p.spo2)} T ${esc(p.temp)} (NEWS2 ${news(p)})</div><div><b>R:</b> ${esc(p.tasks).replace(/\n/g, ' ⟵ ')} | <b>${esc(t('f.call'))}:</b> ${esc(p.call)}</div><div class="bx">${esc(t('prn.manualNotes'))}</div><small>${esc(t('prn.printed', ts()))}</small></div>`).join('');
     return `<div class="card noprint"><div class="row"><span>${esc(t('prn.nurse'))} <select style="width:auto" aria-label="${esc(t('prn.nurse'))}" onchange="pf=this.value;R()"><option value="all">${esc(t('prn.all'))}</option>${NU.map(n => `<option ${n === pf ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></span><span><button type="button" class="b ${pm === 'a4' ? '' : 'g'}" onclick="pm='a4';R()">${esc(t('prn.a4'))}</button><button type="button" class="b ${pm === 'a5' ? '' : 'g'}" onclick="pm='a5';R()">${esc(t('prn.a5'))}</button><button type="button" class="b ok" onclick="pr()">${esc(t('prn.print'))}</button></span></div></div><div class="paper">${pm === 'a4' ? a4 : a5}</div>`;
   },
 

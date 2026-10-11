@@ -45,7 +45,8 @@ function runBundle(){
 
 test('built bundle loads with zero data and shows the empty state', () => {
   const { sandbox, get } = runBundle();
-  for (const fn of ['R', 'go', 'E', 'chk', 'cp', 'sign', 'addm', 'pr', 'setUser', 'flt', 'exp', 'impf', 'mk', 'news', 'openAdd', 'closeAdd', 'submitAdd', 'delPt', 'switchLang']){
+  for (const fn of ['R', 'go', 'E', 'chk', 'cp', 'sign', 'addm', 'pr', 'setUser', 'flt', 'exp', 'impf', 'mk', 'news', 'openAdd', 'closeAdd', 'submitAdd', 'delPt', 'switchLang',
+    'medSet', 'medRowAdd', 'medRowDel', 'medCatAdd', 'medCatDel', 'medCatName', 'EN', 'ENT']){
     assert.equal(typeof sandbox[fn], 'function', `${fn} should be a global function`);
   }
   assert.ok(get('#m').innerHTML.includes('لا يوجد مرضى'), 'dashboard should show the empty state');
@@ -74,4 +75,24 @@ test('language toggle switches strings and direction', () => {
   assert.equal(sandbox.document.documentElement.dir, 'ltr');
   sandbox.switchLang('ar');
   assert.equal(sandbox.document.documentElement.dir, 'rtl');
+});
+
+test('structured inputs: categorized meds, lines and per-item notes', () => {
+  const { sandbox, get } = runBundle();
+  sandbox.openAdd();
+  get('#a_bed').value = 'ICU-03';
+  get('#a_name').value = 'ليلى';
+  sandbox.submitAdd();
+
+  assert.ok(get('#m').innerHTML.includes('إضافة تصنيف'), 'report should offer adding a medication category');
+  assert.ok(get('#m').innerHTML.includes('الدخول الوريدي المركزي'), 'report should show structured lines');
+  assert.ok(get('#m').innerHTML.includes('assessbox'), 'assessment section container should exist');
+
+  // add a preset category, then verify it renders
+  sandbox.medCatAdd(0, 'vaso');
+  assert.ok(get('#medbox').innerHTML.includes('قابضات الأوعية'), 'vasopressor category should render');
+
+  // flip an assessment item on → an editable note box appears
+  sandbox.ENT(0, 'assess.pain.on', 1);
+  assert.ok(get('#assessbox').innerHTML.includes('الملاحظات'), 'assessment note box should appear when checked');
 });

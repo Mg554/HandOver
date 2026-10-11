@@ -21,6 +21,11 @@ textarea{min-height:60px}input:disabled,select:disabled,textarea:disabled{opacit
 .req label::after{content:" *";color:var(--r)}
 .d{outline:2px solid var(--w);background:rgba(255,170,0,.13)}
 .ck{display:inline-flex;gap:5px;align-items:center;margin:3px 10px 3px 0;font-size:14px;color:var(--t)}.ck input{width:auto;accent-color:var(--p)}
+.subh{font-size:13px;color:var(--m);margin:10px 0 4px}
+.subgrp{border:1px dashed var(--b);border-radius:8px;padding:8px;margin:8px 0}
+.subgrp .row input{flex:1}
+.flagrow{margin:4px 0}.flagrow .noteinput{margin-top:4px}
+.tubewrap{margin-top:8px}
 button.b{background:var(--p);color:#fff;border:0;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer;margin:3px}
 button.b.g{background:var(--m)}button.b.ok{background:var(--ok)}button.b.rd{background:var(--r)}
 .bg{display:inline-block;padding:1px 7px;border-radius:5px;font-size:12px;font-weight:700;margin:1px;color:#fff;background:var(--m)}
@@ -193,6 +198,46 @@ const D = {
     'c.pend': 'مهام معلقة',
     'c.wait': 'بانتظار قرار الطبيب',
     'c.edu': 'تثقيف المريض/الأهل',
+
+    'med.cat.vaso': 'قابضات الأوعية',
+    'med.cat.sedation': 'المهدئات',
+    'med.cat.alert': 'أدوية تنبيهية (Alert Rx)',
+    'med.cat.other': 'أخرى',
+    'med.cat.custom': 'تصنيف مخصص',
+    'med.addRow': 'إضافة دواء',
+    'med.addGroup': 'إضافة تصنيف',
+    'med.removeCat': 'حذف التصنيف',
+    'med.removeRow': 'حذف الدواء',
+    'med.placeholder': 'اسم الدواء',
+    'med.none': 'لا أدوية مسجّلة.',
+    'lines.cvc': 'الدخول الوريدي المركزي',
+    'lines.cvc.none': 'لا يوجد',
+    'lines.cvc.cvc': 'CVC',
+    'lines.cvc.temp': 'قسطر مؤقت TEMP',
+    'lines.cvc.midline': 'Midline',
+    'lines.piv': 'خط وريدي محيطي (الموقع)',
+    'lines.art': 'خط شرياني',
+    'lines.art.none': 'لا يوجد',
+    'lines.art.radial': 'شعاعي Radial',
+    'lines.art.femoral': 'فخذي Femoral',
+    'lines.art.dp': 'ظهري قدمي',
+    'lines.side': 'الجانب',
+    'lines.rt': 'يمين (Rt)',
+    'lines.lt': 'يسار (Lt)',
+    'lines.drain': 'مصرف',
+    'lines.drain.none': 'لا يوجد',
+    'lines.drain.abd': 'بطني Abd',
+    'lines.drain.head': 'رأس Head',
+    'lines.drain.other': 'أخرى',
+    'lines.drain.note': 'ملاحظة مكان المصرف',
+    'lines.tube.ett': 'أنبوب رغامي ETT',
+    'lines.tube.trach': 'فتحة رغامية Tracheostomy',
+    'lines.tube.peg': 'أنبوب معدة PEG',
+    'lines.tube.ngt': 'أنبوب معدة NGT/OGT',
+    'lines.size': 'الحجم',
+    'lines.date': 'التاريخ',
+    'lines.note': 'خطوط أخرى / ملاحظات',
+    'note.add': 'الملاحظات…',
 
     'ver.title': '✍️ التحقق والتوقيع المزدوج',
     'ver.check': '🔎 تحقق قبل التوقيع',
@@ -398,6 +443,45 @@ const D = {
     'c.pend': 'Pending tasks',
     'c.wait': "Awaiting doctor's decision",
     'c.edu': 'Patient / family education',
+    'med.cat.vaso': 'Vasopressors',
+    'med.cat.sedation': 'Sedation',
+    'med.cat.alert': 'Alert Rx',
+    'med.cat.other': 'Others',
+    'med.cat.custom': 'Custom category',
+    'med.addRow': 'Add medication',
+    'med.addGroup': 'Add category',
+    'med.removeCat': 'Remove category',
+    'med.removeRow': 'Remove medication',
+    'med.placeholder': 'Medication name',
+    'med.none': 'No medications recorded.',
+    'lines.cvc': 'Central venous access',
+    'lines.cvc.none': 'None',
+    'lines.cvc.cvc': 'CVC',
+    'lines.cvc.temp': 'TEMP cath',
+    'lines.cvc.midline': 'Midline',
+    'lines.piv': 'Peripheral IV (site)',
+    'lines.art': 'Arterial line',
+    'lines.art.none': 'None',
+    'lines.art.radial': 'Radial',
+    'lines.art.femoral': 'Femoral',
+    'lines.art.dp': 'Dorsalis pedis',
+    'lines.side': 'Side',
+    'lines.rt': 'Right (Rt)',
+    'lines.lt': 'Left (Lt)',
+    'lines.drain': 'Drain',
+    'lines.drain.none': 'None',
+    'lines.drain.abd': 'Abd',
+    'lines.drain.head': 'Head',
+    'lines.drain.other': 'Others',
+    'lines.drain.note': 'Drain site note',
+    'lines.tube.ett': 'ETT',
+    'lines.tube.trach': 'Tracheostomy',
+    'lines.tube.peg': 'PEG tube',
+    'lines.tube.ngt': 'NGT/OGT',
+    'lines.size': 'Size',
+    'lines.date': 'Date',
+    'lines.note': 'Other lines / notes',
+    'note.add': 'Note…',
 
     'ver.title': '✍️ Verification & dual sign-off',
     'ver.check': '🔎 Verify before signing',
@@ -524,12 +608,41 @@ const VITALS = ['hr', 'bp', 'rr', 'spo2', 'temp'];
 // Required (blocking) fields: signing is refused until these are filled.
 const REQ = ['name', 'age', 'mrn', 'dx', 'code', 'allergy', 'hr', 'bp', 'rr', 'spo2', 'temp', 'tasks', 'call'];
 
+// --- Structured-section vocabularies -----------------------------------------
+const MED_CATS = ['vaso', 'sedation', 'alert', 'other'];       // medication groups
+const ASSESS_KEYS = ['pain', 'resp', 'fluid', 'wound', 'neuro', 'nutr'];
+const RECO_KEYS = ['pend', 'wait', 'edu'];
+const TUBE_KEYS = ['ett', 'trach', 'peg', 'ngt'];
+const CVC_KEYS = ['cvc', 'temp', 'midline'];
+const ART_SITES = ['radial', 'femoral', 'dp'];
+const DRAIN_SITES = ['abd', 'head', 'other'];
+
+// Fresh structured-section defaults.
+const emptyLines = () => ({
+  cvc: 'none', piv: '',
+  art: { site: 'none', side: 'rt' },
+  drain: { site: 'none', note: '' },
+  tubes: Object.fromEntries(TUBE_KEYS.map(k => [k, { on: 0, size: '', date: '' }])),
+  note: ''
+});
+const emptyAssess = () => Object.fromEntries(ASSESS_KEYS.map(k => [k, { on: 0, note: '' }]));
+const emptyReco = () => Object.fromEntries(RECO_KEYS.map(k => [k, { on: 0, note: '' }]));
+
 // Empty patient template. `mk()` clones this so every record has the full shape.
 const blank = {
   bed: '', nurse: '', name: '', age: '', mrn: '', dx: '', day: '', code: '', iso: 'لا يوجد', allergy: '',
-  falls: 0, press: 0, hist: '', meds: '', lines: '', hr: '', bp: '', rr: '', spo2: '', temp: '',
-  vts: 0, pain: 0, resp: 0, fluid: 0, wound: 0, neuro: 0, nutr: 0, labs: '', tasks: '', call: '',
-  pend: 0, wait: 0, edu: 0, note: '', sig: {}, add: [], vhist: []
+  falls: 0, press: 0,
+  hist: '',
+  meds: [],                 // [{ cat, label, items: [name, ...] }]
+  lines: emptyLines(),      // structured lines / drains / tubes
+  hr: '', bp: '', rr: '', spo2: '', temp: '',
+  vts: 0,
+  assess: emptyAssess(),    // { pain: { on, note }, ... }
+  labs: '',
+  tasks: '', call: '',
+  reco: emptyReco(),        // { pend: { on, note }, ... }
+  note: '',
+  sig: {}, add: [], vhist: []
 };
 
 // Escape untrusted text before injecting it into innerHTML.
@@ -540,6 +653,55 @@ const ts = (d = new Date()) => d.toLocaleString('en-GB', { hour12: false }).slic
 
 // Deep-clone the blank template, then apply overrides.
 function mk(o){ return Object.assign(JSON.parse(JSON.stringify(blank)), o); }
+
+// ---- structured-section migration (keeps older saved records working) --------
+function mergeLines(src){
+  const out = emptyLines();
+  if (typeof src === 'string'){ out.note = src; return out; }
+  if (!src || typeof src !== 'object') return out;
+  out.cvc = src.cvc || 'none';
+  out.piv = src.piv != null ? String(src.piv) : '';
+  const art = src.art || {};
+  out.art = { site: art.site || 'none', side: art.side === 'lt' ? 'lt' : 'rt' };
+  const dr = src.drain || {};
+  out.drain = { site: dr.site || 'none', note: dr.note != null ? String(dr.note) : '' };
+  TUBE_KEYS.forEach(k => {
+    const x = (src.tubes && src.tubes[k]) || {};
+    out.tubes[k] = { on: x.on ? 1 : 0, size: x.size != null ? String(x.size) : '', date: x.date != null ? String(x.date) : '' };
+  });
+  out.note = src.note != null ? String(src.note) : '';
+  return out;
+}
+
+function mergeFlags(def, src, legacy){
+  Object.keys(def).forEach(k => {
+    const s = (src && src[k]) || {};
+    def[k] = { on: s.on ? 1 : (legacy && legacy[k] ? 1 : 0), note: s.note != null ? String(s.note) : '' };
+  });
+  return def;
+}
+
+// Normalize any record (old or new shape) into the current structured model.
+function migratePatient(p){
+  const out = Object.assign(mk({}), p || {});
+  // Medications: legacy free text becomes an "Others" group.
+  if (typeof out.meds === 'string'){ const s = out.meds.trim(); out.meds = s ? [{ cat: 'other', label: '', items: [s] }] : []; }
+  if (!Array.isArray(out.meds)) out.meds = [];
+  out.meds = out.meds.map(g => ({ cat: (g && g.cat) || '', label: (g && g.label) || '', items: (Array.isArray(g && g.items) ? g.items : []).map(String) }));
+  // Lines / drains / tubes.
+  out.lines = mergeLines(out.lines);
+  // Assessment / recommendation: keep legacy boolean flags.
+  const legacyAssess = {}, legacyReco = {};
+  ASSESS_KEYS.forEach(k => { if (out[k] !== undefined){ legacyAssess[k] = out[k]; delete out[k]; } });
+  RECO_KEYS.forEach(k => { if (out[k] !== undefined){ legacyReco[k] = out[k]; delete out[k]; } });
+  out.assess = mergeFlags(emptyAssess(), out.assess, legacyAssess);
+  out.reco = mergeFlags(emptyReco(), out.reco, legacyReco);
+  // Signature / addenda / trend.
+  out.sig = (out.sig && typeof out.sig === 'object') ? out.sig : {};
+  out.add = Array.isArray(out.add) ? out.add : [];
+  out.vhist = Array.isArray(out.vhist) ? out.vhist : [];
+  return out;
+}
 
 // Treat these values as "none" for allergy / isolation.
 const NONE = ['لا يوجد', 'none', 'no', 'n/a', 'nil', '-'];
@@ -591,6 +753,44 @@ function bd(p){
   return b;
 }
 
+// ---- plain-text summaries for bedside / print -------------------------------
+const MED_LABEL_KEY = { vaso: 'med.cat.vaso', sedation: 'med.cat.sedation', alert: 'med.cat.alert', other: 'med.cat.other' };
+const medCatLabel = g => MED_LABEL_KEY[g.cat] ? t(MED_LABEL_KEY[g.cat]) : (g.label || t('med.cat.custom'));
+function medsText(p){
+  const gs = Array.isArray(p.meds) ? p.meds : [];
+  return gs.map(g => {
+    const items = (g.items || []).map(x => String(x).trim()).filter(Boolean);
+    return items.length ? `${medCatLabel(g)}: ${items.join(', ')}` : '';
+  }).filter(Boolean).join(' | ');
+}
+const cvcLabel = v => t('lines.cvc.' + (v && v !== 'none' ? v : 'none'));
+const artLabel = v => t('lines.art.' + (v && v !== 'none' ? v : 'none'));
+const sideLabel = v => t(v === 'lt' ? 'lines.lt' : 'lines.rt');
+const drainLabel = v => t('lines.drain.' + (v && v !== 'none' ? v : 'none'));
+const tubeLabel = k => t('lines.tube.' + k);
+function linesText(p){
+  const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
+  const out = [];
+  if (l.cvc && l.cvc !== 'none') out.push(`${t('lines.cvc')}: ${cvcLabel(l.cvc)}`);
+  if (l.piv && String(l.piv).trim()) out.push(`${t('lines.piv')}: ${l.piv}`);
+  if (l.art && l.art.site && l.art.site !== 'none') out.push(`${t('lines.art')}: ${artLabel(l.art.site)} ${sideLabel(l.art.side)}`);
+  if (l.drain && l.drain.site && l.drain.site !== 'none') out.push(`${t('lines.drain')}: ${drainLabel(l.drain.site)}${l.drain.note ? ' (' + l.drain.note + ')' : ''}`);
+  TUBE_KEYS.forEach(k => {
+    const x = l.tubes && l.tubes[k];
+    if (x && x.on) out.push(`${tubeLabel(k)}${x.size ? ' ' + x.size : ''}${x.date ? ' @' + x.date : ''}`);
+  });
+  if (l.note && String(l.note).trim()) out.push(String(l.note));
+  return out.join(' | ');
+}
+function assessText(p){
+  const a = p.assess || {};
+  return ASSESS_KEYS.map(k => (a[k] && a[k].on) ? `${t('c.' + k)}${a[k].note ? ' (' + a[k].note + ')' : ''}` : '').filter(Boolean).join(' | ');
+}
+function recoText(p){
+  const r = p.reco || {};
+  return RECO_KEYS.map(k => (r[k] && r[k].on) ? `${t('c.' + k)}${r[k].note ? ' (' + r[k].note + ')' : ''}` : '').filter(Boolean).join(' | ');
+}
+
 // Percentage of required fields that are filled.
 const pct = p => Math.round(REQ.filter(k => String(p[k]).trim() !== '').length / REQ.length * 100);
 
@@ -601,7 +801,7 @@ const locked = p => Boolean(p.sig && p.sig.out && p.sig.in);
 const dc = (p, k) => (p.prev && String(p.prev[k] ?? '') !== String(p[k] ?? '') ? ' d' : '');
 
 // Pre-signature validation. Returns translation keys: blocking (`c`) and warnings (`y`).
-// The UI maps these through `t()`.
+// The UI maps these via t().
 function check(p, now = Date.now()){
   const c = [], y = [];
   if (!String(p.allergy || '').trim()) c.push('msg.allergy');
@@ -648,12 +848,9 @@ function writeLS(k, v){
 }
 
 // Fill in any fields missing from an older/partial record, without clobbering data.
+// Older free-text meds / lines and boolean assessment flags are upgraded in-place.
 function normalize(p){
-  const out = Object.assign(mk({}), p || {});
-  out.sig = (out.sig && typeof out.sig === 'object') ? out.sig : {};
-  out.add = Array.isArray(out.add) ? out.add : [];
-  out.vhist = Array.isArray(out.vhist) ? out.vhist : [];
-  return out;
+  return migratePatient(p);
 }
 
 function load(){
@@ -784,6 +981,110 @@ function E(i, k, v){
   if (!edited[p.bed]){ edited[p.bed] = 1; log('log.edit', p); }
   else save();
 }
+
+/* ------------------------------------------- structured (categorized) inputs */
+const at = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
+function setPath(o, path, v){ const ks = path.split('.'); let c = o; for (let j = 0; j < ks.length - 1; j++) c = c[ks[j]]; c[ks[ks.length - 1]] = v; }
+const medCatKey = c => MED_CATS.includes(c) ? t('med.cat.' + c) : null;
+const selOpts = (pairs, cur) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+// Critical medications: dynamic, per-category groups with add/remove rows.
+function medsHTML(i){
+  const p = S.pts[i], L = locked(p), gs = p.meds || [];
+  const groups = gs.map((g, gi) => {
+    const preset = medCatKey(g.cat);
+    const label = preset
+      ? `<b>${esc(preset)}</b>`
+      : `<input style="max-width:190px" value="${esc(g.label || '')}" placeholder="${esc(t('med.cat.custom'))}" ${L ? 'disabled' : ''} oninput="medCatName(${i},${gi},this.value)">`;
+    const rows = (g.items || []).map((nm, ri) => `<div class="row" style="margin:3px 0">
+      <input value="${esc(nm)}" placeholder="${esc(t('med.placeholder'))}" ${L ? 'disabled' : ''} oninput="medSet(${i},${gi},${ri},this.value)">
+      <button type="button" class="b g" ${L ? 'disabled' : ''} aria-label="${esc(t('med.removeRow'))}" onclick="medRowDel(${i},${gi},${ri})">✕</button></div>`).join('');
+    return `<div class="subgrp"><div class="row"><span>${label}</span><button type="button" class="b g" ${L ? 'disabled' : ''} onclick="medCatDel(${i},${gi})" aria-label="${esc(t('med.removeCat'))}">✕</button></div>${rows}
+      <button type="button" class="b" ${L ? 'disabled' : ''} onclick="medRowAdd(${i},${gi})">+ ${esc(t('med.addRow'))}</button></div>`;
+  }).join('') || `<p style="color:var(--m)">${esc(t('med.none'))}</p>`;
+  const avail = MED_CATS.filter(c => !gs.some(g => g.cat === c));
+  const addCtrl = L ? '' : `<div class="row" style="margin-top:6px">
+    <select id="mednewcat_${i}" style="max-width:190px">${avail.map(c => `<option value="${c}">${esc(t('med.cat.' + c))}</option>`).join('')}<option value="__custom">${esc(t('med.cat.custom'))}</option></select>
+    <button type="button" class="b" onclick="medCatAdd(${i}, document.getElementById('mednewcat_${i}').value)">+ ${esc(t('med.addGroup'))}</button></div>`;
+  return groups + addCtrl;
+}
+
+function tubeRow(i, k, L){
+  const tb = S.pts[i].lines.tubes[k];
+  return `<div class="row" style="margin:3px 0">
+    <label class="ck"><input type="checkbox" ${tb.on ? 'checked' : ''} ${L ? 'disabled' : ''} onchange="ENT(${i},'lines.tubes.${k}.on',this.checked ? 1 : 0)">${esc(t('lines.tube.' + k))}</label>
+    <span style="display:flex;gap:6px;align-items:center">
+      <input style="width:96px" placeholder="${esc(t('lines.size'))}" value="${esc(tb.size)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.size',this.value)">
+      <input style="width:150px" type="date" aria-label="${esc(t('lines.date'))}" value="${esc(tb.date)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.date',this.value)">
+    </span></div>`;
+}
+
+// Lines / drains / tubes: structured selects + per-tube size/date.
+function linesHTML(i){
+  const p = S.pts[i], l = p.lines, L = locked(p), d = L ? 'disabled' : '';
+  const cvc = selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc);
+  const art = selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site);
+  const side = selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], l.art.side);
+  const drain = selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site);
+  return `<div class="grid">
+    <div><label>${esc(t('lines.cvc'))}</label><select ${d} onchange="EN(${i},'lines.cvc',this.value)">${cvc}</select></div>
+    <div><label>${esc(t('lines.piv'))}</label><input ${d} value="${esc(l.piv)}" oninput="EN(${i},'lines.piv',this.value)"></div>
+    <div><label>${esc(t('lines.art'))}</label><select ${d} onchange="EN(${i},'lines.art.site',this.value)">${art}</select></div>
+    <div><label>${esc(t('lines.side'))}</label><select ${d} onchange="EN(${i},'lines.art.side',this.value)">${side}</select></div>
+    <div><label>${esc(t('lines.drain'))}</label><select ${d} onchange="EN(${i},'lines.drain.site',this.value)">${drain}</select></div>
+    <div><label>${esc(t('lines.drain.note'))}</label><input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)"></div>
+  </div>
+  <div class="tubewrap">${TUBE_KEYS.map(k => tubeRow(i, k, L)).join('')}</div>
+  <div style="margin-top:6px"><label>${esc(t('lines.note'))}</label><textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea></div>`;
+}
+
+// Assessment / recommendation: split items, each with its own editable note box.
+function flagHTML(i, group, key, label){
+  const L = locked(S.pts[i]);
+  const x = (S.pts[i][group] && S.pts[i][group][key]) || { on: 0, note: '' };
+  const box = x.on
+    ? `<input class="noteinput" placeholder="${esc(t('note.add'))}" value="${esc(x.note)}" ${L ? 'disabled' : ''} oninput="EN(${i},'${group}.${key}.note',this.value)">`
+    : '';
+  return `<div class="flagrow"><label class="ck"><input type="checkbox" ${x.on ? 'checked' : ''} ${L ? 'disabled' : ''} onchange="ENT(${i},'${group}.${key}.on',this.checked ? 1 : 0)">${esc(label)}</label>${box}</div>`;
+}
+const assessHTML = i => ASSESS_KEYS.map(k => flagHTML(i, 'assess', k, t('c.' + k))).join('');
+const recoHTML = i => RECO_KEYS.map(k => flagHTML(i, 'reco', k, t('c.' + k))).join('');
+
+function sectionId(path){
+  if (path.startsWith('assess')) return 'assessbox';
+  if (path.startsWith('reco')) return 'recobox';
+  if (path.startsWith('lines')) return 'linesbox';
+  return null;
+}
+function refreshBox(id, html){ const e = $('#' + id); if (e) e.innerHTML = html; }
+
+// Set a nested value (meds/lines/assess/reco) without re-rendering (keeps focus).
+function EN(i, path, v){
+  const p = S.pts[i]; if (locked(p)) return;
+  setPath(p, path, v);
+  if (!edited[p.bed]){ edited[p.bed] = 1; log('log.edit', p); } else save();
+}
+
+// Set a toggle value and refresh just the affected section (show/hide note boxes).
+function ENT(i, path, v){
+  const p = S.pts[i];
+  if (locked(p)) return;
+  setPath(p, path, v);
+  save();
+  const id = sectionId(path), e = id && $('#' + id);
+  if (e) e.innerHTML = id === 'assessbox' ? assessHTML(i) : id === 'recobox' ? recoHTML(i) : linesHTML(i);
+}
+
+function refreshMeds(i){ const e = $('#medbox'); if (e) e.innerHTML = medsHTML(i); }
+function medSet(i, gi, ri, v){ S.pts[i].meds[gi].items[ri] = v; save(); }
+function medRowAdd(i, gi){ S.pts[i].meds[gi].items.push(''); save(); refreshMeds(i); }
+function medRowDel(i, gi, ri){ S.pts[i].meds[gi].items.splice(ri, 1); save(); refreshMeds(i); }
+function medCatAdd(i, cat){
+  S.pts[i].meds.push(cat === '__custom' ? { cat: '', label: '', items: [''] } : { cat, label: '', items: [''] });
+  save(); refreshMeds(i);
+}
+function medCatDel(i, gi){ S.pts[i].meds.splice(gi, 1); save(); refreshMeds(i); }
+function medCatName(i, gi, v){ S.pts[i].meds[gi].label = v; save(); }
 
 // Record a vitals snapshot (used for the NEWS2 trend strip).
 function pushSnap(p){
@@ -950,7 +1251,7 @@ function impf(input){
     try {
       const data = JSON.parse(r.result);
       if (!data || !Array.isArray(data.pts)) throw new Error('bad backup');
-      S.pts = data.pts;
+      S.pts = data.pts.map(normalize);
       S.log = Array.isArray(data.log) ? data.log : [];
       save();
       log('log.import');
@@ -1009,9 +1310,9 @@ const V = {
       <span>${bd(p)}</span><span id="nw">${nb(p)}</span></div>
     <div style="margin:8px 0">${p.prev && !L ? `<button type="button" class="b g" onclick="cp(${i})">${esc(t('rep.copy'))}</button>` : ''}${p.prev ? `<small>${esc(t('rep.changedNote'))}</small>` : ''}</div>
     <div class="card S"><h3>${esc(t('sbar.s'))}</h3><div class="grid">${F(i, 'name', t('f.name'), { req: 1 })}${F(i, 'age', t('f.age'), { t: 'number', req: 1 })}${F(i, 'mrn', t('f.mrn'), { req: 1 })}${F(i, 'bed', t('f.bed'))}${F(i, 'day', t('f.day'), { t: 'number' })}${F(i, 'code', t('f.code'), { req: 1, sel: codeOpts() })}${F(i, 'iso', t('f.iso'), { sel: isoOpts() })}${F(i, 'allergy', t('f.allergy'), { req: 1 })}</div><div style="margin-top:6px">${F(i, 'dx', t('f.dx'), { req: 1 })}</div>${C(i, 'falls', t('c.falls'))}${C(i, 'press', t('c.press'))}</div>
-    <div class="card B"><h3>${esc(t('sbar.b'))}</h3>${F(i, 'hist', t('f.hist'), { ta: 1 })}${F(i, 'meds', t('f.meds'), { ta: 1 })}${F(i, 'lines', t('f.lines'), { ta: 1 })}</div>
-    <div class="card A"><h3>${esc(t('sbar.a'))}</h3><div class="grid">${F(i, 'hr', t('f.hr'), { t: 'number', req: 1 })}${F(i, 'bp', t('f.bp'), { t: 'number', req: 1 })}${F(i, 'rr', t('f.rr'), { t: 'number', req: 1 })}${F(i, 'spo2', t('f.spo2'), { t: 'number', req: 1 })}${F(i, 'temp', t('f.temp'), { t: 'number', req: 1 })}</div><small>${p.vts ? new Date(p.vts).toLocaleTimeString('en-GB').slice(0, 5) : '—'}</small>${trend(p)}<div style="margin:6px 0">${C(i, 'pain', t('c.pain'))}${C(i, 'resp', t('c.resp'))}${C(i, 'fluid', t('c.fluid'))}${C(i, 'wound', t('c.wound'))}${C(i, 'neuro', t('c.neuro'))}${C(i, 'nutr', t('c.nutr'))}</div>${F(i, 'labs', t('f.labs'), { ta: 1 })}</div>
-    <div class="card R"><h3>${esc(t('sbar.r'))}</h3>${F(i, 'tasks', t('f.tasks'), { ta: 1, req: 1 })}${F(i, 'call', t('f.call'), { ta: 1, req: 1 })}${C(i, 'pend', t('c.pend'))}${C(i, 'wait', t('c.wait'))}${C(i, 'edu', t('c.edu'))}${F(i, 'note', t('f.note'))}</div>
+    <div class="card B"><h3>${esc(t('sbar.b'))}</h3>${F(i, 'hist', t('f.hist'), { ta: 1 })}<h4 class="subh">${esc(t('f.meds'))}</h4><div id="medbox">${medsHTML(i)}</div><h4 class="subh">${esc(t('f.lines'))}</h4><div id="linesbox">${linesHTML(i)}</div></div>
+    <div class="card A"><h3>${esc(t('sbar.a'))}</h3><div class="grid">${F(i, 'hr', t('f.hr'), { t: 'number', req: 1 })}${F(i, 'bp', t('f.bp'), { t: 'number', req: 1 })}${F(i, 'rr', t('f.rr'), { t: 'number', req: 1 })}${F(i, 'spo2', t('f.spo2'), { t: 'number', req: 1 })}${F(i, 'temp', t('f.temp'), { t: 'number', req: 1 })}</div><small>${p.vts ? new Date(p.vts).toLocaleTimeString('en-GB').slice(0, 5) : '—'}</small>${trend(p)}<div style="margin:6px 0" id="assessbox">${assessHTML(i)}</div>${F(i, 'labs', t('f.labs'), { ta: 1 })}</div>
+    <div class="card R"><h3>${esc(t('sbar.r'))}</h3>${F(i, 'tasks', t('f.tasks'), { ta: 1, req: 1 })}${F(i, 'call', t('f.call'), { ta: 1, req: 1 })}<div id="recobox">${recoHTML(i)}</div>${F(i, 'note', t('f.note'))}</div>
     <div class="card"><h3>${esc(t('ver.title'))}</h3><div id="chk" aria-live="polite"></div>${L ? '' : `<button type="button" class="b g" onclick="chk(${i})">${esc(t('ver.check'))}</button>`}
     <p>${esc(t('ver.giver'))}: ${p.sig.out ? `✅ <b>${esc(p.sig.out.n)}</b> — ${esc(p.sig.out.t)}` : `<button type="button" class="b" onclick="sign(${i},'out')">${esc(t('ver.signOut'))} (${esc(U)})</button>`}</p>
     <p>${esc(t('ver.receiver'))}: ${p.sig.in ? `✅ <b>${esc(p.sig.in.n)}</b> — ${esc(p.sig.in.t)}` : `<button type="button" class="b ok" onclick="sign(${i},'in')">${esc(t('ver.signIn'))} (${esc(U)})</button>`}</p>
@@ -1024,9 +1325,9 @@ const V = {
     if (!p) return emptyNote(t('empty.bed'), addFirstBtn());
     const T = [
       ['S', t('sbar.s'), `<b>${esc(p.name)}</b>، ${esc(p.age)} — ${esc(p.bed)}<br>${esc(p.dx)}<br><b>${esc(p.code) || '—'}</b> | ${esc(isoLabel(p.iso))}<br>${esc(t('f.allergy'))}: <b style="color:var(--r)">${esc(p.allergy) || '—'}</b><br>${bd(p)}`],
-      ['B', t('sbar.b'), `${esc(p.hist)}<br>${esc(t('f.meds'))}: ${esc(p.meds)}<br>${esc(t('f.lines'))}: ${esc(p.lines)}`],
-      ['A', t('sbar.a'), `${nb(p)}<br>${esc(t('f.hr'))} ${esc(p.hr)} | ${esc(t('f.bp'))} ${esc(p.bp)} | RR ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | T ${esc(p.temp)}<br>${esc(p.labs)}`],
-      ['R', t('sbar.r'), `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>${esc(t('f.call'))}:</b> ${esc(p.call)}`]
+      ['B', t('sbar.b'), `${esc(p.hist)}<br>${esc(t('f.meds'))}: ${esc(medsText(p))}<br>${esc(t('f.lines'))}: ${esc(linesText(p))}`],
+      ['A', t('sbar.a'), `${nb(p)}<br>${esc(t('f.hr'))} ${esc(p.hr)} | ${esc(t('f.bp'))} ${esc(p.bp)} | RR ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | T ${esc(p.temp)}<br>${esc(p.labs)}${assessText(p) ? '<br>' + esc(assessText(p)) : ''}`],
+      ['R', t('sbar.r'), `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>${esc(t('f.call'))}:</b> ${esc(p.call)}${recoText(p) ? '<br>' + esc(recoText(p)) : ''}`]
     ];
     const [k, title, h] = T[st];
     return `<div class="row noprint"><select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="sel=+this.value;st=0;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>${esc(t('bed.step', st + 1))}</b></div><div class="big"><div class="card ${k}"><h3 style="font-size:24px">${k} — ${esc(title)}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="st--;R()">${esc(t('bed.prev'))}</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="st++;R()">${esc(t('bed.next'))}</button></div><small>${esc(t('bed.tip'))}</small>`;
@@ -1037,7 +1338,7 @@ const V = {
     if (!S.pts.length) return emptyNote(t('empty.prn'), addFirstBtn());
     const printBadges = html => html.replace(/class="bg/g, 'style="border:1px solid #000;color:#000;background:#fff" class="bg');
     const a4 = `<h3 style="text-align:center">${esc(t('prn.wardTitle'))}</h3><p style="font-size:12px">${esc(t('prn.wardLine', ts(), pf === 'all' ? t('prn.all') : pf))}</p><table><thead><tr><th>${esc(t('tbl.bed'))}</th><th>${esc(t('tbl.nameAge'))}</th><th>${esc(t('tbl.dx'))}</th><th>${esc(t('tbl.badges'))}</th><th>${esc(t('tbl.task'))}</th><th>${esc(t('tbl.news'))}</th></tr></thead><tbody>${P.map(p => `<tr><td><b>${esc(p.bed)}</b></td><td>${esc(p.name)} / ${esc(p.age)}</td><td>${esc(p.dx)}</td><td>${printBadges(bd(p))}</td><td>${esc(p.tasks.split('\n')[0])}</td><td>${news(p)}</td></tr>`).join('')}</tbody></table><p style="font-size:11px">${esc(t('prn.sig'))}</p>`;
-    const a5 = P.map(p => `<div class="a5"><h4><span>${esc(p.bed)} — ${esc(p.name)} (${esc(p.age)})</span><span class="qr" aria-hidden="true"></span></h4><div>${printBadges(bd(p))} | MRN ${esc(p.mrn)}</div><div><b>S:</b> ${esc(p.dx)} — ${esc(p.day)} — ${esc(p.code)} — ${esc(isoLabel(p.iso))} — ${esc(t('f.allergy'))}: <b>${esc(p.allergy)}</b></div><div><b>B:</b> ${esc(p.meds)} | ${esc(p.lines)}</div><div><b>A:</b> HR ${esc(p.hr)} BP ${esc(p.bp)} RR ${esc(p.rr)} SpO₂ ${esc(p.spo2)} T ${esc(p.temp)} (NEWS2 ${news(p)})</div><div><b>R:</b> ${esc(p.tasks).replace(/\n/g, ' ⟵ ')} | <b>${esc(t('f.call'))}:</b> ${esc(p.call)}</div><div class="bx">${esc(t('prn.manualNotes'))}</div><small>${esc(t('prn.printed', ts()))}</small></div>`).join('');
+    const a5 = P.map(p => `<div class="a5"><h4><span>${esc(p.bed)} — ${esc(p.name)} (${esc(p.age)})</span><span class="qr" aria-hidden="true"></span></h4><div>${printBadges(bd(p))} | MRN ${esc(p.mrn)}</div><div><b>S:</b> ${esc(p.dx)} — ${esc(p.day)} — ${esc(p.code)} — ${esc(isoLabel(p.iso))} — ${esc(t('f.allergy'))}: <b>${esc(p.allergy)}</b></div><div><b>B:</b> ${esc(medsText(p))} | ${esc(linesText(p))}</div><div><b>A:</b> HR ${esc(p.hr)} BP ${esc(p.bp)} RR ${esc(p.rr)} SpO₂ ${esc(p.spo2)} T ${esc(p.temp)} (NEWS2 ${news(p)})</div><div><b>R:</b> ${esc(p.tasks).replace(/\n/g, ' ⟵ ')} | <b>${esc(t('f.call'))}:</b> ${esc(p.call)}</div><div class="bx">${esc(t('prn.manualNotes'))}</div><small>${esc(t('prn.printed', ts()))}</small></div>`).join('');
     return `<div class="card noprint"><div class="row"><span>${esc(t('prn.nurse'))} <select style="width:auto" aria-label="${esc(t('prn.nurse'))}" onchange="pf=this.value;R()"><option value="all">${esc(t('prn.all'))}</option>${NU.map(n => `<option ${n === pf ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></span><span><button type="button" class="b ${pm === 'a4' ? '' : 'g'}" onclick="pm='a4';R()">${esc(t('prn.a4'))}</button><button type="button" class="b ${pm === 'a5' ? '' : 'g'}" onclick="pm='a5';R()">${esc(t('prn.a5'))}</button><button type="button" class="b ok" onclick="pr()">${esc(t('prn.print'))}</button></span></div></div><div class="paper">${pm === 'a4' ? a4 : a5}</div>`;
   },
 

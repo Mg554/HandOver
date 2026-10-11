@@ -15,12 +15,41 @@ export const VITALS = ['hr', 'bp', 'rr', 'spo2', 'temp'];
 // Required (blocking) fields: signing is refused until these are filled.
 export const REQ = ['name', 'age', 'mrn', 'dx', 'code', 'allergy', 'hr', 'bp', 'rr', 'spo2', 'temp', 'tasks', 'call'];
 
+// --- Structured-section vocabularies -----------------------------------------
+export const MED_CATS = ['vaso', 'sedation', 'alert', 'other'];       // medication groups
+export const ASSESS_KEYS = ['pain', 'resp', 'fluid', 'wound', 'neuro', 'nutr'];
+export const RECO_KEYS = ['pend', 'wait', 'edu'];
+export const TUBE_KEYS = ['ett', 'trach', 'peg', 'ngt'];
+export const CVC_KEYS = ['cvc', 'temp', 'midline'];
+export const ART_SITES = ['radial', 'femoral', 'dp'];
+export const DRAIN_SITES = ['abd', 'head', 'other'];
+
+// Fresh structured-section defaults.
+export const emptyLines = () => ({
+  cvc: 'none', piv: '',
+  art: { site: 'none', side: 'rt' },
+  drain: { site: 'none', note: '' },
+  tubes: Object.fromEntries(TUBE_KEYS.map(k => [k, { on: 0, size: '', date: '' }])),
+  note: ''
+});
+export const emptyAssess = () => Object.fromEntries(ASSESS_KEYS.map(k => [k, { on: 0, note: '' }]));
+export const emptyReco = () => Object.fromEntries(RECO_KEYS.map(k => [k, { on: 0, note: '' }]));
+
 // Empty patient template. `mk()` clones this so every record has the full shape.
 export const blank = {
   bed: '', nurse: '', name: '', age: '', mrn: '', dx: '', day: '', code: '', iso: 'لا يوجد', allergy: '',
-  falls: 0, press: 0, hist: '', meds: '', lines: '', hr: '', bp: '', rr: '', spo2: '', temp: '',
-  vts: 0, pain: 0, resp: 0, fluid: 0, wound: 0, neuro: 0, nutr: 0, labs: '', tasks: '', call: '',
-  pend: 0, wait: 0, edu: 0, note: '', sig: {}, add: [], vhist: []
+  falls: 0, press: 0,
+  hist: '',
+  meds: [],                 // [{ cat, label, items: [name, ...] }]
+  lines: emptyLines(),      // structured lines / drains / tubes
+  hr: '', bp: '', rr: '', spo2: '', temp: '',
+  vts: 0,
+  assess: emptyAssess(),    // { pain: { on, note }, ... }
+  labs: '',
+  tasks: '', call: '',
+  reco: emptyReco(),        // { pend: { on, note }, ... }
+  note: '',
+  sig: {}, add: [], vhist: []
 };
 
 // Escape untrusted text before injecting it into innerHTML.
@@ -31,6 +60,55 @@ export const ts = (d = new Date()) => d.toLocaleString('en-GB', { hour12: false 
 
 // Deep-clone the blank template, then apply overrides.
 export function mk(o){ return Object.assign(JSON.parse(JSON.stringify(blank)), o); }
+
+// ---- structured-section migration (keeps older saved records working) --------
+function mergeLines(src){
+  const out = emptyLines();
+  if (typeof src === 'string'){ out.note = src; return out; }
+  if (!src || typeof src !== 'object') return out;
+  out.cvc = src.cvc || 'none';
+  out.piv = src.piv != null ? String(src.piv) : '';
+  const art = src.art || {};
+  out.art = { site: art.site || 'none', side: art.side === 'lt' ? 'lt' : 'rt' };
+  const dr = src.drain || {};
+  out.drain = { site: dr.site || 'none', note: dr.note != null ? String(dr.note) : '' };
+  TUBE_KEYS.forEach(k => {
+    const x = (src.tubes && src.tubes[k]) || {};
+    out.tubes[k] = { on: x.on ? 1 : 0, size: x.size != null ? String(x.size) : '', date: x.date != null ? String(x.date) : '' };
+  });
+  out.note = src.note != null ? String(src.note) : '';
+  return out;
+}
+
+function mergeFlags(def, src, legacy){
+  Object.keys(def).forEach(k => {
+    const s = (src && src[k]) || {};
+    def[k] = { on: s.on ? 1 : (legacy && legacy[k] ? 1 : 0), note: s.note != null ? String(s.note) : '' };
+  });
+  return def;
+}
+
+// Normalize any record (old or new shape) into the current structured model.
+export function migratePatient(p){
+  const out = Object.assign(mk({}), p || {});
+  // Medications: legacy free text becomes an "Others" group.
+  if (typeof out.meds === 'string'){ const s = out.meds.trim(); out.meds = s ? [{ cat: 'other', label: '', items: [s] }] : []; }
+  if (!Array.isArray(out.meds)) out.meds = [];
+  out.meds = out.meds.map(g => ({ cat: (g && g.cat) || '', label: (g && g.label) || '', items: (Array.isArray(g && g.items) ? g.items : []).map(String) }));
+  // Lines / drains / tubes.
+  out.lines = mergeLines(out.lines);
+  // Assessment / recommendation: keep legacy boolean flags.
+  const legacyAssess = {}, legacyReco = {};
+  ASSESS_KEYS.forEach(k => { if (out[k] !== undefined){ legacyAssess[k] = out[k]; delete out[k]; } });
+  RECO_KEYS.forEach(k => { if (out[k] !== undefined){ legacyReco[k] = out[k]; delete out[k]; } });
+  out.assess = mergeFlags(emptyAssess(), out.assess, legacyAssess);
+  out.reco = mergeFlags(emptyReco(), out.reco, legacyReco);
+  // Signature / addenda / trend.
+  out.sig = (out.sig && typeof out.sig === 'object') ? out.sig : {};
+  out.add = Array.isArray(out.add) ? out.add : [];
+  out.vhist = Array.isArray(out.vhist) ? out.vhist : [];
+  return out;
+}
 
 // Treat these values as "none" for allergy / isolation.
 const NONE = ['لا يوجد', 'none', 'no', 'n/a', 'nil', '-'];
@@ -82,6 +160,49 @@ export function bd(p){
   return b;
 }
 
+// ---- plain-text summaries for bedside / print -------------------------------
+const MED_LABEL_KEY = { vaso: 'med.cat.vaso', sedation: 'med.cat.sedation', alert: 'med.cat.alert', other: 'med.cat.other' };
+export const medCatLabel = g => MED_LABEL_KEY[g.cat] ? t(MED_LABEL_KEY[g.cat]) : (g.label || t('med.cat.custom'));
+
+export function medsText(p){
+  const gs = Array.isArray(p.meds) ? p.meds : [];
+  return gs.map(g => {
+    const items = (g.items || []).map(x => String(x).trim()).filter(Boolean);
+    return items.length ? `${medCatLabel(g)}: ${items.join(', ')}` : '';
+  }).filter(Boolean).join(' | ');
+}
+
+export const cvcLabel = v => t('lines.cvc.' + (v && v !== 'none' ? v : 'none'));
+export const artLabel = v => t('lines.art.' + (v && v !== 'none' ? v : 'none'));
+export const sideLabel = v => t(v === 'lt' ? 'lines.lt' : 'lines.rt');
+export const drainLabel = v => t('lines.drain.' + (v && v !== 'none' ? v : 'none'));
+export const tubeLabel = k => t('lines.tube.' + k);
+
+export function linesText(p){
+  const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
+  const out = [];
+  if (l.cvc && l.cvc !== 'none') out.push(`${t('lines.cvc')}: ${cvcLabel(l.cvc)}`);
+  if (l.piv && String(l.piv).trim()) out.push(`${t('lines.piv')}: ${l.piv}`);
+  if (l.art && l.art.site && l.art.site !== 'none') out.push(`${t('lines.art')}: ${artLabel(l.art.site)} ${sideLabel(l.art.side)}`);
+  if (l.drain && l.drain.site && l.drain.site !== 'none') out.push(`${t('lines.drain')}: ${drainLabel(l.drain.site)}${l.drain.note ? ' (' + l.drain.note + ')' : ''}`);
+  TUBE_KEYS.forEach(k => {
+    const x = l.tubes && l.tubes[k];
+    if (x && x.on) out.push(`${tubeLabel(k)}${x.size ? ' ' + x.size : ''}${x.date ? ' @' + x.date : ''}`);
+  });
+  if (l.note && String(l.note).trim()) out.push(String(l.note));
+  return out.join(' | ');
+}
+
+export function assessText(p){
+  const a = p.assess || {};
+  return ASSESS_KEYS.map(k => (a[k] && a[k].on) ? `${t('c.' + k)}${a[k].note ? ' (' + a[k].note + ')' : ''}` : '').filter(Boolean).join(' | ');
+}
+
+export function recoText(p){
+  const r = p.reco || {};
+  return RECO_KEYS.map(k => (r[k] && r[k].on) ? `${t('c.' + k)}${r[k].note ? ' (' + r[k].note + ')' : ''}` : '').filter(Boolean).join(' | ');
+}
+
 // Percentage of required fields that are filled.
 export const pct = p => Math.round(REQ.filter(k => String(p[k]).trim() !== '').length / REQ.length * 100);
 
@@ -92,7 +213,7 @@ export const locked = p => Boolean(p.sig && p.sig.out && p.sig.in);
 export const dc = (p, k) => (p.prev && String(p.prev[k] ?? '') !== String(p[k] ?? '') ? ' d' : '');
 
 // Pre-signature validation. Returns translation keys: blocking (`c`) and warnings (`y`).
-// The UI maps these through `t()`.
+// The UI maps these via t().
 export function check(p, now = Date.now()){
   const c = [], y = [];
   if (!String(p.allergy || '').trim()) c.push('msg.allergy');

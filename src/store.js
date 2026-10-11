@@ -1,5 +1,5 @@
 // store.js — application state, localStorage persistence and the audit log.
-import { NU, mk, ts, trimLog } from './core.js';
+import { NU, migratePatient, ts, trimLog } from './core.js';
 import { t } from './i18n.js';
 import { $ } from './dom.js';
 
@@ -17,12 +17,9 @@ function writeLS(k, v){
 }
 
 // Fill in any fields missing from an older/partial record, without clobbering data.
+// Older free-text meds / lines and boolean assessment flags are upgraded in-place.
 export function normalize(p){
-  const out = Object.assign(mk({}), p || {});
-  out.sig = (out.sig && typeof out.sig === 'object') ? out.sig : {};
-  out.add = Array.isArray(out.add) ? out.add : [];
-  out.vhist = Array.isArray(out.vhist) ? out.vhist : [];
-  return out;
+  return migratePatient(p);
 }
 
 function load(){
