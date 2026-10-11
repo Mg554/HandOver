@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e8a">
+<title>تسليم التمريض | Bedside Handover</title>
+<style>:root{--bg:#f4f6f9;--c:#fff;--t:#16202c;--m:#64707d;--b:#d9dfe6;--p:#0b6e8a;--ok:#1b8a4b;--w:#c77700;--r:#c62828;--pu:#6a3fb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f151b;--c:#18212a;--t:#e8eef3;--m:#93a0ac;--b:#2c3a47;--p:#38b2d3}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--t);font:15px/1.5 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:var(--p);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}header select{padding:5px;border-radius:6px;border:0}header label{font-size:13px;color:#fff}
+nav{display:flex;overflow-x:auto;background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:none;border:0;background:none;color:var(--m);padding:11px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--p);border-color:var(--p);font-weight:700}
+main{padding:12px;max-width:1000px;margin:auto}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{display:block;font-size:12px;color:var(--m)}
+input,select,textarea{width:100%;padding:7px;border:1px solid var(--b);border-radius:6px;background:var(--bg);color:var(--t);font:inherit}
+textarea{min-height:60px}input:disabled,select:disabled,textarea:disabled{opacity:.7}
+.req label::after{content:" *";color:var(--r)}
+.d{outline:2px solid var(--w);background:rgba(255,170,0,.13)}
+.ck{display:inline-flex;gap:5px;align-items:center;margin:3px 10px 3px 0;font-size:14px;color:var(--t)}.ck input{width:auto;accent-color:var(--p)}
+button.b{background:var(--p);color:#fff;border:0;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer;margin:3px}
+button.b.g{background:var(--m)}button.b.ok{background:var(--ok)}button.b.rd{background:var(--r)}
+.bg{display:inline-block;padding:1px 7px;border-radius:5px;font-size:12px;font-weight:700;margin:1px;color:#fff;background:var(--m)}
+.bg.a{background:var(--r)}.bg.f{background:var(--w)}.bg.i{background:var(--pu)}.bg.k{background:#000}
+.S{border-right:5px solid var(--r)}.B{border-right:5px solid var(--w)}.A{border-right:5px solid var(--p)}.R{border-right:5px solid var(--ok)}
+h3{margin:0 0 8px;font-size:15px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pl{cursor:pointer}.pl:hover{border-color:var(--p)}
+.pl:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:4px}
+.bar{height:8px;background:var(--b);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.news{font-weight:700;padding:2px 9px;border-radius:12px;color:#fff;background:var(--ok)}.news.m{background:var(--w)}.news.h{background:var(--r)}
+.warn{background:rgba(198,40,40,.1);border:1px solid var(--r);border-radius:8px;padding:8px;margin:8px 0}
+.warn.y{background:rgba(199,119,0,.1);border-color:var(--w)}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--b);padding:6px;text-align:right;vertical-align:top;font-size:13px}
+#toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;display:none;z-index:9}
+.big{font-size:22px;line-height:1.8}.big .card{padding:18px}
+.stat{text-align:center}.stat b{font-size:28px;display:block;color:var(--p)}
+.paper{background:#fff;color:#000;border:1px solid #999;padding:12px;margin:10px 0;overflow-x:auto}
+.paper th,.paper td{border-color:#000;color:#000}.paper th{background:#e6e6e6}
+.a5{border:2px solid #000;padding:10px;margin-bottom:12px;page-break-inside:avoid;font-size:13px}
+.a5 h4{margin:0 0 6px;display:flex;justify-content:space-between}.a5 .bx{border:1px dashed #000;min-height:55px;margin-top:6px;padding:3px;font-size:11px}
+.qr{width:46px;height:46px;border:2px solid #000;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/12px 12px}
+.trend{margin:6px 0;display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--m)}
+.tchip{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--b)}
+.tchip.hi{background:var(--r);color:#fff;border-color:var(--r)}
+.skip{position:absolute;right:-999px;top:0;background:var(--p);color:#fff;padding:8px 12px;border-radius:0 0 0 6px;z-index:20}
+.skip:focus{right:0}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+@media print{.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.paper{border:0;padding:0;margin:0}}
+</style></head><body>
+<a class="skip noprint" href="#m">تخطَّ إلى المحتوى</a>
+<header class="noprint"><h1>🏥 تسليم التمريض عند السرير</h1>
+<label for="usr">المستخدم:</label><select id="usr" aria-label="المستخدم الحالي" onchange="setUser(this.value);R()"></select>
+<span id="sv" role="status" aria-live="polite">✓ جاهز</span></header>
+<nav class="noprint" id="nav" role="tablist" aria-label="أقسام التطبيق"></nav>
+<main id="m" tabindex="-1"></main><div id="toast" role="status" aria-live="polite"></div>
+<script>// ===== src/core.js =====
+// core.js — pure helpers and clinical domain logic.
+// No DOM, no storage, no globals: everything here is safe to unit-test in Node.
+const NU = ['سارة', 'أحمد', 'ليلى'];
+const H = 3600e3; // one hour in milliseconds
+
+// Threshold at which NEWS2 is considered high and must be escalated.
+const NEWS_ALERT = 5;
+
+// Vitals that feed NEWS2 and trigger the "stale vitals" safety warning.
+const VITALS = ['hr', 'bp', 'rr', 'spo2', 'temp'];
+
+// Required (blocking) fields: signing is refused until these are filled.
+const REQ = ['name', 'age', 'mrn', 'dx', 'code', 'allergy', 'hr', 'bp', 'rr', 'spo2', 'temp', 'tasks', 'call'];
+
+// Empty patient template. `mk()` clones this so every record has the full shape.
+const blank = {
+  bed: '', nurse: '', name: '', age: '', mrn: '', dx: '', day: '', code: '', iso: 'لا يوجد', allergy: '',
+  falls: 0, press: 0, hist: '', meds: '', lines: '', hr: '', bp: '', rr: '', spo2: '', temp: '',
+  vts: 0, pain: 0, resp: 0, fluid: 0, wound: 0, neuro: 0, nutr: 0, labs: '', tasks: '', call: '',
+  pend: 0, wait: 0, edu: 0, note: '', sig: {}, add: [], vhist: []
+};
+
+// Escape untrusted text before injecting it into innerHTML.
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Timestamp string used across the UI and the audit log (en-GB, 24h).
+const ts = (d = new Date()) => d.toLocaleString('en-GB', { hour12: false }).slice(0, 17);
+
+// Deep-clone the blank template, then apply overrides.
+function mk(o){ return Object.assign(JSON.parse(JSON.stringify(blank)), o); }
+
+// Coerce a vitals value to a number, or null when it is not usable.
+const num = v => (v === '' || v == null || Number.isNaN(+v)) ? null : +v;
+
+// Map a value through ordered threshold bands, returning the first match's score.
+const band = (x, ranges) => { for (const [f, s] of ranges) if (f(x)) return s; return 0; };
+
+// NEWS2 aggregate score from the five tracked vitals (0 when nothing is recorded).
+function news(p){
+  let s = 0;
+  const rr = num(p.rr);
+  if (rr !== null) s += band(rr, [[x => x <= 8, 3], [x => x <= 11, 1], [x => x <= 20, 0], [x => x <= 24, 2], [() => true, 3]]);
+  const spo2 = num(p.spo2);
+  if (spo2 !== null) s += band(spo2, [[x => x <= 91, 3], [x => x <= 93, 2], [x => x <= 95, 1]]);
+  const bp = num(p.bp);
+  if (bp !== null) s += band(bp, [[x => x <= 90, 3], [x => x <= 100, 2], [x => x <= 110, 1], [x => x <= 219, 0], [() => true, 3]]);
+  const hr = num(p.hr);
+  if (hr !== null) s += band(hr, [[x => x <= 40, 3], [x => x <= 50, 1], [x => x <= 90, 0], [x => x <= 110, 1], [x => x <= 130, 2], [() => true, 3]]);
+  const temp = num(p.temp);
+  if (temp !== null) s += band(temp, [[x => x <= 35, 3], [x => x <= 36, 1], [x => x <= 38, 0], [x => x <= 39, 1], [() => true, 2]]);
+  return s;
+}
+
+// CSS modifier for the NEWS2 badge: h = high, m = medium, '' = low.
+const newsLevel = s => s >= 7 ? 'h' : s >= 5 ? 'm' : '';
+
+// Rendered NEWS2 pill.
+const nb = p => { const s = news(p); return `<span class="news ${newsLevel(s)}">NEWS2 ≈ ${s}</span>`; };
+
+// Safety badges (DNR / allergy / falls / pressure / isolation).
+function bd(p){
+  const badge = (cls, label, text) => `<b class="bg ${cls}" role="img" aria-label="${label}">${text}</b>`;
+  let b = '';
+  if (p.code === 'DNR') b += badge('k', 'عدم إنعاش', 'DNR');
+  if (p.allergy && p.allergy !== 'لا يوجد') b += badge('a', 'حساسية دوائية', 'A حساسية');
+  if (p.falls) b += badge('f', 'خطر السقوط', 'F سقوط');
+  if (p.press) b += badge('f', 'خطر قرحات الضغط', 'P ضغط');
+  if (p.iso && p.iso !== 'لا يوجد') b += badge('i', 'عزل', 'ع عزل');
+  return b;
+}
+
+// Percentage of required fields that are filled.
+const pct = p => Math.round(REQ.filter(k => String(p[k]).trim() !== '').length / REQ.length * 100);
+
+// A record is locked once both the hander-over and the receiver have signed.
+const locked = p => Boolean(p.sig && p.sig.out && p.sig.in);
+
+// Mark a field when it differs from the previous shift's value.
+const dc = (p, k) => (p.prev && String(p.prev[k] ?? '') !== String(p[k] ?? '') ? ' d' : '');
+
+// Pre-signature validation. Returns blocking errors (`c`) and soft warnings (`y`).
+function check(p, now = Date.now()){
+  const c = [], y = [];
+  if (!String(p.allergy || '').trim()) c.push('خانة الحساسية فارغة (اكتب "لا يوجد" إن لم توجد)');
+  if (!p.code) c.push('حالة الإنعاش (Code Status) غير محددة');
+  if (VITALS.some(k => p[k] === '' || p[k] == null)) c.push('العلامات الحيوية ناقصة');
+  if (!String(p.tasks || '').trim()) y.push('لا توجد مهام للوردية القادمة');
+  if (!String(p.call || '').trim()) y.push('لا توجد معايير "متى أتصل بالطبيب"');
+  if (p.vts && now - p.vts > 4 * H) y.push('العلامات الحيوية قديمة (أكثر من 4 ساعات)');
+  if (!p.vts && p.hr !== '') y.push('وقت أخذ العلامات الحيوية غير مسجل — حدّثها');
+  if (news(p) >= NEWS_ALERT) y.push('NEWS2 مرتفع — تأكد من إبلاغ الطبيب');
+  return { c, y };
+}
+
+// Keep the audit log bounded.
+const trimLog = (log, max = 80) => log.slice(0, max);
+
+
+// ===== src/demo.js =====
+// demo.js — fake patients used to seed a fresh install.
+// Never put real patient data here; this is a training/demo dataset only.
+function demoPatients(){
+  const n0 = Date.now();
+
+  const d1 = mk({ bed: 'ICU-01', nurse: 'سارة', name: 'محمد ح.', age: 67, mrn: '100231', dx: 'التهاب رئوي حاد + فشل تنفسي', day: 3, code: 'Full Code', iso: 'عزل رذاذي', allergy: 'بنسلين (طفح)', falls: 1, press: 1, hist: 'ضغط، سكري نوع 2. تنبيب منذ يومين.', meds: 'إنسولين تسريب، هيبارين، فنتانيل', lines: 'CVC وداجي أيمن (ي2)، قسطرة بولية (ي3)، ETT', hr: 112, bp: 96, rr: 24, spo2: 92, temp: 38.6, vts: n0 - H, pain: 1, resp: 1, fluid: 1, labs: 'WBC 18، لاكتات 2.8، CRP مرتفع', tasks: '06:00 غازات دم\n08:00 مضاد حيوي\n10:00 أشعة صدر', call: 'SpO2<90، SBP<90، حرارة>39', pend: 1, wait: 1, note: 'العائلة تزور 4 مساءً' });
+  const d2 = mk({ bed: 'ICU-02', nurse: 'سارة', name: 'فاطمة ك.', age: 54, mrn: '100245', dx: 'ما بعد جراحة بطن (يوم 1)', day: 1, code: 'DNR', allergy: 'لا يوجد', falls: 1, hist: 'استئصال قولون طارئ', meds: 'مورفين PCA', lines: 'خط وريدي محيطي، مصرف بطني', hr: 84, bp: 128, rr: 16, spo2: 97, temp: 37.1, vts: n0 - 5 * H, pain: 1, wound: 1, nutr: 1, tasks: '07:00 تغيير ضمادة\n09:00 تحريك مبكر', call: 'ألم>7، نزف من المصرف', edu: 1 });
+  const d3 = mk({ bed: 'ICU-03', nurse: 'أحمد', name: 'خالد ر.', age: 41, mrn: '100260', dx: 'إصابة رأس مغلقة', day: 2, code: 'Full Code', allergy: 'لا يوجد', hist: 'حادث سير', meds: 'مانيتول، ليفيتيراسيتام', lines: 'خط وريدي ×2', hr: 78, bp: 122, rr: 14, spo2: 98, temp: 36.8, vts: n0 - H, neuro: 1, tasks: 'كل ساعة تقييم GCS\n08:00 CT رأس', call: 'انخفاض GCS ≥2، تشنج' });
+  const p3 = mk({ bed: 'ICU-03', nurse: 'أحمد', prev: d3 });
+  const p4 = mk({ bed: 'ICU-04', nurse: 'ليلى', name: 'نور ع.', age: 29, mrn: '100271', dx: 'DKA', day: 1, code: 'Full Code', allergy: '', hr: 98, bp: 104, rr: 22, spo2: 96, temp: 37.0, vts: n0 - H, fluid: 1, tasks: 'كل ساعة سكر الدم' });
+
+  // Give ICU-01 a previous-shift snapshot so the "changed" highlighting is visible.
+  d1.prev = Object.assign({}, d1, { spo2: 95, temp: 37.9, tasks: '06:00 غازات دم' });
+  delete d1.prev.prev;
+
+  return [d1, d2, p3, p4];
+}
+
+
+// ===== src/dom.js =====
+// dom.js — minimal DOM helpers, guarded so the modules can be imported in Node.
+const $ = s => (typeof document === 'undefined' ? null : document.querySelector(s));
+function toast(t){
+  const e = $('#toast');
+  if (!e) return;
+  e.textContent = t;
+  e.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { e.style.display = 'none'; }, 2600);
+}
+
+
+// ===== src/store.js =====
+// store.js — application state, localStorage persistence and the audit log.
+const STORE_KEY = 'hv1';
+const USER_KEY = 'hv.user';
+
+// localStorage is unavailable in Node (tests) and in private/blocked browsers.
+function readLS(k){
+  try { return typeof localStorage === 'undefined' ? null : localStorage.getItem(k); }
+  catch (e){ return null; }
+}
+function writeLS(k, v){
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(k, v); }
+  catch (e){ /* storage full or blocked — ignore */ }
+}
+
+// Fill in any fields missing from an older/partial record, without clobbering data.
+function normalize(p){
+  const out = Object.assign(mk({}), p || {});
+  out.sig = (out.sig && typeof out.sig === 'object') ? out.sig : {};
+  out.add = Array.isArray(out.add) ? out.add : [];
+  out.vhist = Array.isArray(out.vhist) ? out.vhist : [];
+  return out;
+}
+
+function load(){
+  let data = null;
+  try { const raw = readLS(STORE_KEY); if (raw) data = JSON.parse(raw); } catch (e){ data = null; }
+  if (!data || !Array.isArray(data.pts) || !data.pts.length) data = { pts: demoPatients(), log: [] };
+  data.log = Array.isArray(data.log) ? data.log : [];
+  data.pts = data.pts.map(normalize);
+  return data;
+}
+let S = load();
+let U = readLS(USER_KEY) || NU[0];
+function save(){
+  writeLS(STORE_KEY, JSON.stringify(S));
+  const e = $('#sv');
+  if (e) e.textContent = '💾 حُفظت المسودة ' + new Date().toLocaleTimeString('en-GB');
+}
+function log(a, p){
+  S.log.unshift({ t: ts(), u: U, a: a + (p ? ' — ' + p.bed : '') });
+  S.log = trimLog(S.log);
+  save();
+}
+
+// Switch the active user and remember the choice across reloads.
+function setUser(u){
+  U = u;
+  writeLS(USER_KEY, u);
+  log('تبديل مستخدم');
+}
+
+
+// ===== src/ui.js =====
+// ui.js — rendering and interactions. Global functions here are referenced by
+// inline HTML handlers (onclick/oninput/onchange), so they must stay top-level.
+
+
+
+
+// UI state — also mutated by inline handlers, so kept as top-level bindings.
+let tab = 'dash', sel = 0, st = 0, pf = 'all', pm = 'a4', q = '';
+const edited = {};
+
+const TABS = [['dash', '📊 اللوحة'], ['pts', '👥 المرضى'], ['rep', '📝 التقرير'], ['bed', '🛏️ عند السرير'], ['prn', '🖨️ الطباعة'], ['aud', '🔍 التدقيق']];
+
+/* ------------------------------------------------------------------ navigation */
+function go(t, i){
+  tab = t;
+  if (i !== undefined){ sel = i; st = 0; }
+  R();
+}
+function R(){
+  const usr = $('#usr');
+  if (usr) usr.innerHTML = NU.map(n => `<option ${n === U ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const nav = $('#nav');
+  if (nav) nav.innerHTML = TABS.map(([k, l]) =>
+    `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="go('${k}')">${l}</button>`).join('');
+  const m = $('#m');
+  if (m) m.innerHTML = V[tab]();
+  window.scrollTo(0, 0);
+}
+
+/* ----------------------------------------------------------------- field widgets */
+function F(i, k, l, o = {}){
+  const p = S.pts[i], dis = locked(p) ? 'disabled' : '', id = `f_${k}_${i}`;
+  const req = o.req ? 'req' : '';
+  const reqAttr = o.req ? ' required aria-required="true"' : '';
+  let inp;
+  if (o.sel){
+    inp = `<select id="${id}" ${dis}${reqAttr} class="${dc(p, k).trim()}" onchange="E(${i},'${k}',this.value)">${o.sel.map(x => `<option ${x === p[k] ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  } else if (o.ta){
+    inp = `<textarea id="${id}" ${dis}${reqAttr} class="${dc(p, k).trim()}" oninput="E(${i},'${k}',this.value)">${esc(p[k])}</textarea>`;
+  } else {
+    inp = `<input id="${id}" ${dis}${reqAttr} type="${o.t || 'text'}"${o.t === 'number' ? ' inputmode="decimal"' : ''} value="${esc(p[k])}" oninput="E(${i},'${k}',this.value)">`;
+  }
+  return `<div class="${req}"><label for="${id}">${esc(l)}</label>${inp}</div>`;
+}
+function C(i, k, l){
+  const p = S.pts[i], id = `c_${k}_${i}`;
+  return `<label class="ck" for="${id}"><input id="${id}" type="checkbox" ${p[k] ? 'checked' : ''} ${locked(p) ? 'disabled' : ''} onchange="E(${i},'${k}',this.checked ? 1 : 0)">${esc(l)}</label>`;
+}
+
+/* --------------------------------------------------------------------- editing */
+function E(i, k, v){
+  const p = S.pts[i];
+  if (locked(p)) return;
+  p[k] = v;
+  if (VITALS.includes(k)){
+    p.vts = Date.now();
+    pushSnap(p);
+    const e = $('#nw');
+    if (e) e.innerHTML = nb(p);
+  }
+  if (!edited[p.bed]){ edited[p.bed] = 1; log('تعديل تقرير', p); }
+  else save();
+}
+
+// Record a vitals snapshot (used for the NEWS2 trend strip).
+function pushSnap(p){
+  p.vhist = Array.isArray(p.vhist) ? p.vhist : [];
+  const last = p.vhist[p.vhist.length - 1];
+  const s = { t: ts(), hr: p.hr, bp: p.bp, rr: p.rr, spo2: p.spo2, temp: p.temp, n: news(p) };
+  if (!last || VITALS.some(k => String(last[k]) !== String(s[k]))){
+    p.vhist.push(s);
+    if (p.vhist.length > 20) p.vhist.shift();
+  }
+}
+
+function trend(p){
+  if (!p.vhist || p.vhist.length < 2) return '';
+  const chips = p.vhist.slice(-6).map(s => {
+    const detail = `HR ${s.hr}/BP ${s.bp}/RR ${s.rr}/SpO₂ ${s.spo2}/T ${s.temp}`;
+    return `<span class="tchip ${s.n >= NEWS_ALERT ? 'hi' : ''}" title="${esc(s.t)} — ${esc(detail)}">${s.n}</span>`;
+  }).join('<span aria-hidden="true">›</span>');
+  return `<div class="trend" role="img" aria-label="اتجاه NEWS2 لآخر القراءات">${chips}<small>NEWS2 آخر القراءات</small></div>`;
+}
+
+/* ------------------------------------------------------------- verify / signing */
+function chk(i){
+  const { c, y } = check(S.pts[i]);
+  const box = $('#chk');
+  if (!box) return c.length;
+  box.innerHTML =
+    (c.length ? `<div class="warn" role="alert"><b>🛑 يمنع التوقيع:</b><br>${c.map(x => '• ' + esc(x)).join('<br>')}</div>` : '') +
+    (y.length ? `<div class="warn y" role="alert"><b>⚠️ تنبيهات:</b><br>${y.map(x => '• ' + esc(x)).join('<br>')}</div>` : '') +
+    (!c.length && !y.length ? `<div class="warn y" style="border-color:var(--ok)" role="status">✅ التقرير جاهز للتوقيع</div>` : '');
+  return c.length;
+}
+function cp(i){
+  const p = S.pts[i];
+  if (!p.prev || locked(p)) return;
+  Object.keys(p.prev).forEach(k => {
+    if (!['bed', 'nurse', 'sig', 'add', 'prev', 'vhist'].includes(k)) p[k] = p.prev[k];
+  });
+  log('نسخ من الوردية السابقة', p);
+  toast('تم النسخ — عدّل ما تغيّر فقط');
+  R();
+}
+function sign(i, w){
+  const p = S.pts[i];
+  if (w === 'out'){
+    if (chk(i)){ toast('أكمل الحقول الإلزامية أولاً'); return; }
+    p.sig.out = { n: U, t: ts() };
+    log('توقيع المُسلِّم', p);
+  } else {
+    if (!p.sig.out) return toast('يجب توقيع المُسلِّم أولاً');
+    if (p.sig.out.n === U) return toast('المُستلم يجب أن يكون ممرضاً آخر — بدّل المستخدم من الأعلى');
+    p.sig.in = { n: U, t: ts() };
+    log('توقيع المُستلم', p);
+  }
+  save();
+  R();
+}
+function addm(i){
+  const t = $('#ad').value.trim();
+  if (!t) return;
+  S.pts[i].add.push({ n: U, t: ts(), x: t });
+  log('ملحق (Addendum)', S.pts[i]);
+  R();
+}
+
+/* ------------------------------------------------------- patients list / backup */
+function ptsList(){
+  const ql = q.trim().toLowerCase();
+  const rows = S.pts.map((p, i) => ({ p, i }))
+    .filter(({ p }) => !ql || [p.bed, p.name, p.mrn].some(v => String(v || '').toLowerCase().includes(ql)));
+  if (!rows.length) return '<p style="color:var(--m)">لا نتائج مطابقة.</p>';
+  return rows.map(({ p, i }) => `<div class="row" style="margin:8px 0">
+    <span class="pl" role="button" tabindex="0" onclick="go('rep',${i})" onkeydown="if(event.key==='Enter'){go('rep',${i})}"><b>${esc(p.bed)}</b> ${esc(p.name) || '—'} ${bd(p)}</span>
+    <select style="width:130px" aria-label="ممرض ${esc(p.bed)}" onchange="S.pts[${i}].nurse=this.value;log('إعادة توزيع',S.pts[${i}]);save()">${NU.map(n => `<option ${n === p.nurse ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`).join('');
+}
+function flt(v){ q = v; const el = $('#plist'); if (el) el.innerHTML = ptsList(); }
+function exp(){
+  try {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'handover-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+    log('تصدير نسخة احتياطية');
+    toast('تم تصدير النسخة');
+  } catch (e){ toast('تعذر التصدير'); }
+}
+function impf(input){
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!data || !Array.isArray(data.pts)) throw new Error('bad backup');
+      S.pts = data.pts;
+      S.log = Array.isArray(data.log) ? data.log : [];
+      save();
+      log('استيراد نسخة احتياطية');
+      toast('تم الاستيراد');
+      R();
+    } catch (e){ toast('ملف غير صالح'); }
+  };
+  r.readAsText(f);
+}
+
+/* ------------------------------------------------------------------------ tabs */
+const V = {
+  dash(){
+    const P = S.pts;
+    const sg = P.filter(locked).length;
+    const av = P.length ? Math.round(P.reduce((a, p) => a + pct(p), 0) / P.length) : 0;
+    const hi = P.filter(p => news(p) >= NEWS_ALERT).length;
+    const crit = P.filter(p => check(p).c.length).length;
+    return `<div class="grid">
+      <div class="card stat"><b>${av}%</b>اكتمال التقارير</div>
+      <div class="card stat"><b>${sg}/${P.length}</b>تسليم موقّع</div>
+      <div class="card stat"><b>${hi}</b>NEWS2 مرتفع</div>
+      <div class="card stat"><b>${crit}</b>حقول حرجة ناقصة</div></div>
+    <div class="card"><h3>حالة كل مريض</h3>${P.map((p, i) => {
+      const state = locked(p) ? '✅ موقّع' : p.sig.out ? '⏳ بانتظار المُستلم' : '✏️ مسودة';
+      return `<div class="pl" role="button" tabindex="0" onclick="go('rep',${i})" onkeydown="if(event.key==='Enter'){go('rep',${i})}" style="margin:9px 0">
+        <div class="row"><span><b>${esc(p.bed)}</b> ${esc(p.name) || '— جديد —'} <small>(${esc(p.nurse)})</small></span><span>${bd(p)} ${state}</span></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(p)}" aria-label="اكتمال ${esc(p.bed)}"><i style="width:${pct(p)}%"></i></div></div>`;
+    }).join('')}</div>
+    <div class="card" style="font-size:13px;color:var(--m)">نموذج تجريبي ببيانات وهمية — يعمل داخل المتصفح فقط (حفظ محلي). لا تُدخل بيانات مرضى حقيقية.</div>`;
+  },
+
+  pts(){
+    return `<div class="card"><h3>توزيع المرضى على الممرضين</h3>
+      <div class="row" style="margin-bottom:6px">
+        <input id="filter" type="search" aria-label="بحث عن مريض" placeholder="ابحث بالسرير/الاسم/MRN..." value="${esc(q)}" oninput="flt(this.value)" style="max-width:260px">
+        <span><button type="button" class="b g" onclick="exp()">⬇️ تصدير نسخة</button>
+        <button type="button" class="b g" onclick="$('#impf').click()">⬆️ استيراد</button>
+        <input id="impf" type="file" accept="application/json" hidden onchange="impf(this)"></span>
+      </div>
+      <div id="plist">${ptsList()}</div>
+      <button type="button" class="b" onclick="S.pts.push(mk({bed:'ICU-0'+(S.pts.length+1),nurse:U}));save();R()">+ مريض جديد</button>
+      <button type="button" class="b rd" onclick="if(confirm('إعادة البيانات التجريبية؟')){localStorage.removeItem('hv1');location.reload()}">إعادة ضبط</button></div>`;
+  },
+
+  rep(){
+    const i = sel, p = S.pts[i];
+    if (!p) return '';
+    const L = locked(p);
+    return `<div class="row">
+      <select style="width:auto" aria-label="اختيار المريض" onchange="sel=+this.value;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)} — ${esc(row.name) || 'جديد'}</option>`).join('')}</select>
+      <span>${bd(p)}</span><span id="nw">${nb(p)}</span></div>
+    <div style="margin:8px 0">${p.prev && !L ? `<button type="button" class="b g" onclick="cp(${i})">📋 نسخ من الوردية السابقة</button>` : ''}${p.prev ? '<small>🟧 الحقول الملوّنة = تغيّرت عن الوردية السابقة</small>' : ''}</div>
+    <div class="card S"><h3>S — الوضع</h3><div class="grid">${F(i, 'name', 'الاسم', { req: 1 })}${F(i, 'age', 'العمر', { t: 'number', req: 1 })}${F(i, 'mrn', 'رقم الملف MRN', { req: 1 })}${F(i, 'bed', 'السرير')}${F(i, 'day', 'يوم الإقامة', { t: 'number' })}${F(i, 'code', 'حالة الإنعاش', { req: 1, sel: ['', 'Full Code', 'DNR', 'DNI'] })}${F(i, 'iso', 'العزل', { sel: ['لا يوجد', 'عزل تماسي', 'عزل رذاذي', 'عزل هوائي'] })}${F(i, 'allergy', 'حساسية دوائية', { req: 1 })}</div><div style="margin-top:6px">${F(i, 'dx', 'التشخيص الرئيسي', { req: 1 })}</div>${C(i, 'falls', 'خطر السقوط')}${C(i, 'press', 'خطر قرحات الضغط')}</div>
+    <div class="card B"><h3>B — الخلفية</h3>${F(i, 'hist', 'التاريخ المرضي/الإجراءات', { ta: 1 })}${F(i, 'meds', 'أدوية حرجة', { ta: 1 })}${F(i, 'lines', 'خطوط/قساطر/أنابيب (النوع، المكان، التاريخ)', { ta: 1 })}</div>
+    <div class="card A"><h3>A — التقييم</h3><div class="grid">${F(i, 'hr', 'النبض', { t: 'number', req: 1 })}${F(i, 'bp', 'الضغط الانقباضي', { t: 'number', req: 1 })}${F(i, 'rr', 'التنفس', { t: 'number', req: 1 })}${F(i, 'spo2', 'SpO₂ %', { t: 'number', req: 1 })}${F(i, 'temp', 'الحرارة', { t: 'number', req: 1 })}</div><small>آخر تحديث للعلامات: ${p.vts ? new Date(p.vts).toLocaleTimeString('en-GB').slice(0, 5) : 'غير مسجل'}</small>${trend(p)}<div style="margin:6px 0">${C(i, 'pain', 'ألم')}${C(i, 'resp', 'أوكسجين/تنفس')}${C(i, 'fluid', 'سوائل')}${C(i, 'wound', 'جرح/ضمادة')}${C(i, 'neuro', 'عصبية')}${C(i, 'nutr', 'تغذية')}</div>${F(i, 'labs', 'مخبرية/أشعة غير طبيعية', { ta: 1 })}</div>
+    <div class="card R"><h3>R — التوصية</h3>${F(i, 'tasks', 'مهام الوردية القادمة (سطر لكل مهمة مع الوقت)', { ta: 1, req: 1 })}${F(i, 'call', 'متى أتصل بالطبيب', { ta: 1, req: 1 })}${C(i, 'pend', 'مهام معلقة')}${C(i, 'wait', 'بانتظار قرار الطبيب')}${C(i, 'edu', 'تثقيف المريض/الأهل')}${F(i, 'note', 'ملاحظة حرة قصيرة')}</div>
+    <div class="card"><h3>✍️ التحقق والتوقيع المزدوج</h3><div id="chk" aria-live="polite"></div>${L ? '' : `<button type="button" class="b g" onclick="chk(${i})">🔎 تحقق قبل التوقيع</button>`}
+    <p>المُسلِّم: ${p.sig.out ? `✅ <b>${esc(p.sig.out.n)}</b> — ${esc(p.sig.out.t)}` : `<button type="button" class="b" onclick="sign(${i},'out')">توقيع المُسلِّم (${esc(U)})</button>`}</p>
+    <p>المُستلم: ${p.sig.in ? `✅ <b>${esc(p.sig.in.n)}</b> — ${esc(p.sig.in.t)}` : `<button type="button" class="b ok" onclick="sign(${i},'in')">توقيع المُستلم (${esc(U)})</button>`}</p>
+    ${L ? '<div class="warn y">🔒 التقرير مقفل. التعديل بإضافة ملحق فقط.</div>' : ''}${(p.add || []).map(a => `<div class="warn y">📎 <b>${esc(a.n)}</b> ${esc(a.t)}: ${esc(a.x)}</div>`).join('')}
+    ${L ? `<label for="ad">ملحق جديد</label><textarea id="ad" placeholder="نص الملحق (Addendum)"></textarea><button type="button" class="b" onclick="addm(${i})">إضافة ملحق</button>` : ''}</div>`;
+  },
+
+  bed(){
+    const p = S.pts[sel], i = sel;
+    if (!p) return '';
+    const T = [
+      ['S', 'الوضع', `<b>${esc(p.name)}</b>، ${esc(p.age)} سنة — ${esc(p.bed)}<br>${esc(p.dx)}<br>إنعاش: <b>${esc(p.code) || '—'}</b> | عزل: ${esc(p.iso)}<br>حساسية: <b style="color:var(--r)">${esc(p.allergy) || '—'}</b><br>${bd(p)}`],
+      ['B', 'الخلفية', `${esc(p.hist)}<br>أدوية: ${esc(p.meds)}<br>خطوط: ${esc(p.lines)}`],
+      ['A', 'التقييم', `${nb(p)}<br>نبض ${esc(p.hr)} | ضغط ${esc(p.bp)} | تنفس ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | حرارة ${esc(p.temp)}<br>${esc(p.labs)}`],
+      ['R', 'التوصية', `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>اتصل بالطبيب:</b> ${esc(p.call)}`]
+    ];
+    const [k, t, h] = T[st];
+    return `<div class="row noprint"><select style="width:auto" aria-label="اختيار المريض" onchange="sel=+this.value;st=0;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>الخطوة ${st + 1}/4</b></div><div class="big"><div class="card ${k}"><h3 style="font-size:24px">${k} — ${t}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="st--;R()">▶ السابق</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="st++;R()">التالي ◀</button></div><small>اسأل المريض في كل خطوة: "هل هذا صحيح؟ هل تريد إضافة شيء؟"</small>`;
+  },
+
+  prn(){
+    const P = S.pts.filter(p => pf === 'all' || p.nurse === pf);
+    const printBadges = html => html.replace(/class="bg/g, 'style="border:1px solid #000;color:#000;background:#fff" class="bg');
+    const a4 = `<h3 style="text-align:center">ملخص الجناح — Ward Summary</h3><p style="font-size:12px">الجناح: ICU | التاريخ: ${ts()} | الممرض: ${pf === 'all' ? 'الكل' : esc(pf)}</p><table><thead><tr><th>السرير</th><th>الاسم/العمر</th><th>التشخيص</th><th>الشارات</th><th>أهم مهمة قادمة</th><th>NEWS2</th></tr></thead><tbody>${P.map(p => `<tr><td><b>${esc(p.bed)}</b></td><td>${esc(p.name)} / ${esc(p.age)}</td><td>${esc(p.dx)}</td><td>${printBadges(bd(p))}</td><td>${esc(p.tasks.split('\n')[0])}</td><td>${news(p)}</td></tr>`).join('')}</tbody></table><p style="font-size:11px">المُسلِّم: ........... المُستلم: ...........</p>`;
+    const a5 = P.map(p => `<div class="a5"><h4><span>${esc(p.bed)} — ${esc(p.name)} (${esc(p.age)})</span><span class="qr" aria-hidden="true"></span></h4><div>${printBadges(bd(p))} | MRN ${esc(p.mrn)}</div><div><b>S:</b> ${esc(p.dx)} — يوم ${esc(p.day)} — ${esc(p.code)} — عزل: ${esc(p.iso)} — حساسية: <b>${esc(p.allergy)}</b></div><div><b>B:</b> ${esc(p.meds)} | ${esc(p.lines)}</div><div><b>A:</b> HR ${esc(p.hr)} BP ${esc(p.bp)} RR ${esc(p.rr)} SpO₂ ${esc(p.spo2)} T ${esc(p.temp)} (NEWS2 ${news(p)})</div><div><b>R:</b> ${esc(p.tasks).replace(/\n/g, ' ⟵ ')} | <b>اتصل:</b> ${esc(p.call)}</div><div class="bx">ملاحظات يدوية:</div><small>طُبعت: ${ts()} — صالحة حتى نهاية الوردية</small></div>`).join('');
+    return `<div class="card noprint"><div class="row"><span>الممرض: <select style="width:auto" aria-label="تصفية حسب الممرض" onchange="pf=this.value;R()"><option value="all">الكل</option>${NU.map(n => `<option ${n === pf ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></span><span><button type="button" class="b ${pm === 'a4' ? '' : 'g'}" onclick="pm='a4';R()">A4 ملخص</button><button type="button" class="b ${pm === 'a5' ? '' : 'g'}" onclick="pm='a5';R()">A5 بطاقات</button><button type="button" class="b ok" onclick="pr()">🖨️ طباعة</button></span></div></div><div class="paper">${pm === 'a4' ? a4 : a5}</div>`;
+  },
+
+  aud(){
+    return `<div class="card"><h3>سجل التدقيق (من فتح/عدّل/وقّع/طبع)</h3><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th></tr></thead><tbody>${S.log.map(l => `<tr><td>${esc(l.t)}</td><td>${esc(l.u)}</td><td>${esc(l.a)}</td></tr>`).join('') || '<tr><td colspan="3">لا سجلات بعد</td></tr>'}</tbody></table></div>`;
+  }
+};
+function pr(){
+  log('طباعة ' + (pm === 'a4' ? 'A4' : 'A5'));
+  let s = document.getElementById('pg');
+  if (!s){ s = document.createElement('style'); s.id = 'pg'; document.head.appendChild(s); }
+  s.textContent = '@page{size:' + (pm === 'a4' ? 'A4' : 'A5') + ';margin:10mm}';
+  window.print();
+}
+
+
+// ===== src/main.js =====
+// main.js — bootstrap. Bundled last so every declaration above is in scope.
+
+
+
+log('فتح التطبيق');
+R();
+</script></body></html>

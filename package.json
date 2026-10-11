@@ -1,0 +1,15 @@
+{
+  "name": "bedside-handover",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "تسليم التمريض عند السرير — offline, single-file bedside nursing handover (SBAR) app",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "check": "node build.mjs && node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
