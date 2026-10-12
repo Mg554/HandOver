@@ -9,7 +9,8 @@ import { setLang } from '../src/i18n.js';
 test('blank record exposes the structured sections', () => {
   const p = mk({});
   assert.ok(Array.isArray(p.meds));
-  assert.equal(p.lines.cvc, 'none');
+  assert.deepEqual(p.lines.cvc, { type: 'none', vein: 'none', veinOther: '', side: 'rt' });
+  assert.deepEqual(p.lines.piv, { vein: 'none', veinOther: '', side: 'rt', note: '' });
   assert.equal(p.lines.art.side, 'rt');
   TUBE_KEYS.forEach(k => assert.deepEqual(p.lines.tubes[k], { on: 0, size: '', date: '' }));
   ASSESS_KEYS.forEach(k => assert.deepEqual(p.assess[k], { on: 0, note: '' }));
@@ -33,7 +34,23 @@ test('migratePatient upgrades legacy free-text meds into an "Others" group', () 
 test('migratePatient upgrades legacy free-text lines into a note', () => {
   const p = migratePatient({ lines: 'CVC + شرياني شعاعي' });
   assert.equal(p.lines.note, 'CVC + شرياني شعاعي');
-  assert.equal(p.lines.cvc, 'none');
+  assert.equal(p.lines.cvc.type, 'none');
+});
+
+test('migratePatient upgrades the string CVC / PIV shape', () => {
+  const p = migratePatient({ lines: { cvc: 'cvc', piv: 'يسار ساعد' } });
+  assert.equal(p.lines.cvc.type, 'cvc');
+  assert.equal(p.lines.cvc.vein, 'none');
+  assert.equal(p.lines.cvc.side, 'rt');
+  assert.equal(p.lines.piv.note, 'يسار ساعد');
+  assert.equal(p.lines.piv.vein, 'none');
+});
+
+test('migratePatient keeps a fully structured line object', () => {
+  const p = migratePatient({ lines: { cvc: { type: 'cvc', vein: 'jugular', side: 'lt' }, piv: { vein: 'basilic', side: 'rt' } } });
+  assert.deepEqual(p.lines.cvc, { type: 'cvc', vein: 'jugular', veinOther: '', side: 'lt' });
+  assert.equal(p.lines.piv.vein, 'basilic');
+  assert.equal(p.lines.piv.side, 'rt');
 });
 
 test('migratePatient keeps legacy assessment / recommendation boolean flags', () => {
@@ -50,7 +67,7 @@ test('migratePatient keeps legacy assessment / recommendation boolean flags', ()
 
 test('migratePatient normalizes partially-shaped nested objects', () => {
   const p = migratePatient({ lines: { cvc: 'cvc', art: { site: 'femoral' }, tubes: { ett: { on: 1, size: '8' } } } });
-  assert.equal(p.lines.cvc, 'cvc');
+  assert.equal(p.lines.cvc.type, 'cvc');
   assert.equal(p.lines.art.side, 'rt');          // default side
   assert.deepEqual(p.lines.tubes.ett, { on: 1, size: '8', date: '' });
   assert.equal(p.lines.tubes.ngt.on, 0);          // missing tube defaulted
@@ -79,14 +96,17 @@ test('linesText renders only the populated structured fields', () => {
   assert.equal(linesText(empty), '');
 
   const p = mk({ lines: {
-    cvc: 'cvc', piv: 'يسار ساعد', art: { site: 'radial', side: 'lt' },
+    cvc: { type: 'cvc', vein: 'jugular', veinOther: '', side: 'rt' },
+    piv: { vein: 'basilic', veinOther: '', side: 'lt', note: 'ساعد' },
+    art: { site: 'radial', side: 'lt' },
     drain: { site: 'abd', note: 'أنبوب صرف' },
     tubes: { ett: { on: 1, size: '7.5', date: '2026-01-02' }, trach: { on: 0, size: 'x', date: '' } },
     note: 'خط آخر'
   } });
   const s = linesText(p);
   assert.match(s, /CVC/);
-  assert.match(s, /يسار ساعد/);
+  assert.match(s, /وداجي/);                 // CVC vein
+  assert.match(s, /بازيلي/);                // PIV vein
   assert.match(s, /شعاعي Radial/);
   assert.match(s, /7\.5/);
   assert.match(s, /خط آخر/);

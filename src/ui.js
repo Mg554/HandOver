@@ -1,6 +1,6 @@
 // ui.js — rendering and interactions. Functions used by inline HTML handlers must
 // stay top-level so they remain global in the bundled classic script.
-import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel, MED_CATS, ASSESS_KEYS, RECO_KEYS, TUBE_KEYS, medsText, linesText, assessText, recoText } from './core.js';
+import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel, MED_CATS, ASSESS_KEYS, RECO_KEYS, TUBE_KEYS, CVC_KEYS, CVC_VEINS, PIV_VEINS, medsText, linesText, medCatLabel, cvcLabel, artLabel, sideLabel, drainLabel, tubeLabel, veinText } from './core.js';
 import { S, U, save, log, normalize } from './store.js';
 import { $, toast } from './dom.js';
 import { t, getLang, setLang, isRTL, LANG_KEY } from './i18n.js';
@@ -17,6 +17,12 @@ const isoOpts = () => [['لا يوجد', t('iso.none')], ['عزل تماسي', t
 export function go(tabKey, i){
   tab = tabKey;
   if (i !== undefined){ sel = i; st = 0; }
+  R();
+}
+
+// Bedside round is a 4-step SBAR walk; clamped so the buttons can pass st±1.
+export function bedStep(n){
+  st = Math.max(0, Math.min(3, n));
   R();
 }
 
@@ -133,23 +139,49 @@ function tubeRow(i, k, L){
     </span></div>`;
 }
 
+function veinOptsGroup(keys, cur){ return selOpts([['none', t('vein.none')]].concat(keys.map(k => [k, t('vein.' + k)])), cur); }
+
 // Lines / drains / tubes: structured selects + per-tube size/date.
 function linesHTML(i){
   const p = S.pts[i], l = p.lines, L = locked(p), d = L ? 'disabled' : '';
-  const cvc = selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc);
-  const art = selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site);
-  const side = selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], l.art.side);
-  const drain = selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site);
-  return `<div class="grid">
-    <div><label>${esc(t('lines.cvc'))}</label><select ${d} onchange="EN(${i},'lines.cvc',this.value)">${cvc}</select></div>
-    <div><label>${esc(t('lines.piv'))}</label><input ${d} value="${esc(l.piv)}" oninput="EN(${i},'lines.piv',this.value)"></div>
-    <div><label>${esc(t('lines.art'))}</label><select ${d} onchange="EN(${i},'lines.art.site',this.value)">${art}</select></div>
-    <div><label>${esc(t('lines.side'))}</label><select ${d} onchange="EN(${i},'lines.art.side',this.value)">${side}</select></div>
-    <div><label>${esc(t('lines.drain'))}</label><select ${d} onchange="EN(${i},'lines.drain.site',this.value)">${drain}</select></div>
-    <div><label>${esc(t('lines.drain.note'))}</label><input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)"></div>
-  </div>
-  <div class="tubewrap">${TUBE_KEYS.map(k => tubeRow(i, k, L)).join('')}</div>
-  <div style="margin-top:6px"><label>${esc(t('lines.note'))}</label><textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea></div>`;
+  const sel = (path, opts, refresh) => `<select ${d} onchange="${refresh ? 'ENT' : 'EN'}(${i},'${path}',this.value)">${opts}</select>`;
+  const sideSel = path => sel(path, selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], at(p, path)));
+  const group = (title, body) => `<div class="lineg"><div class="lineg-h">${esc(title)}</div><div class="lineg-b">${body}</div></div>`;
+  const mini = (lbl, ctrl) => `<label class="mini"><span>${esc(lbl)}</span>${ctrl}</label>`;
+
+  // Central venous access: type → vein + side (+ a custom vein when "other").
+  let cvc = mini(t('lines.cvc.type'), sel('lines.cvc.type',
+    selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc.type), 1));
+  if (CVC_KEYS.includes(l.cvc.type)){
+    cvc += mini(t('lines.cvc.vein'), sel('lines.cvc.vein', veinOptsGroup(CVC_VEINS, l.cvc.vein), 1));
+    cvc += mini(t('lines.side'), sideSel('lines.cvc.side'));
+    if (l.cvc.vein === 'other') cvc += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.cvc.veinOther)}" oninput="EN(${i},'lines.cvc.veinOther',this.value)">`);
+  }
+
+  // Peripheral venous access: vein + side (+ custom vein) + a detail note.
+  let piv = mini(t('lines.piv.vein'), sel('lines.piv.vein', veinOptsGroup(PIV_VEINS, l.piv.vein), 1));
+  if (PIV_VEINS.includes(l.piv.vein)){
+    piv += mini(t('lines.side'), sideSel('lines.piv.side'));
+    if (l.piv.vein === 'other') piv += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.piv.veinOther)}" oninput="EN(${i},'lines.piv.veinOther',this.value)">`);
+  }
+  piv += mini(t('lines.piv.note'), `<input ${d} value="${esc(l.piv.note)}" oninput="EN(${i},'lines.piv.note',this.value)">`);
+
+  // Arterial line: site + side.
+  let art = mini(t('lines.site'), sel('lines.art.site',
+    selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site), 1));
+  if (l.art.site !== 'none') art += mini(t('lines.side'), sideSel('lines.art.side'));
+
+  // Drain: site + location note.
+  let drain = mini(t('lines.site'), sel('lines.drain.site',
+    selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site)));
+  drain += mini(t('lines.drain.note'), `<input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)">`);
+
+  return group(t('lines.cvc'), cvc)
+    + group(t('lines.piv'), piv)
+    + group(t('lines.art'), art)
+    + group(t('lines.drain'), drain)
+    + group(t('lines.tubes'), TUBE_KEYS.map(k => tubeRow(i, k, L)).join(''))
+    + group(t('lines.note'), `<textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea>`);
 }
 
 // Assessment / recommendation: split items, each with its own editable note box.
@@ -393,6 +425,53 @@ function emptyNote(msg, action){
 const addFirstBtn = () => `<button type="button" class="b ok" onclick="openAdd()">${esc(t('empty.addFirst'))}</button>`;
 const noteCard = () => `<div class="card" style="font-size:13px;color:var(--m)">${esc(t('note.local'))}</div>`;
 
+/* -------------------------------------------- bedside presentation (chips) */
+const SECTION_HUE = { S: 352, B: 32, A: 192, R: 145 };
+const LIST_SEP = () => (getLang() === 'ar' ? '، ' : ', ');
+function chip(hue, label, value){
+  const v = value == null || value === '' ? '' : `<span class="v">${esc(value)}</span>`;
+  return `<span class="chip ${hue}"><span class="k">${esc(label)}</span>${v}</span>`;
+}
+const bedBlock = (title, body) => `<section class="bedsec"><h4 class="bedsec-h">${esc(title)}</h4><div class="chips">${body}</div></section>`;
+const bedNote = (title, text) => `<div class="bednote">${title ? `<span class="bednote-h">${esc(title)}</span>` : ''}${esc(text).replace(/\n/g, '<br>')}</div>`;
+
+function medsChips(p){
+  const hue = { vaso: 'vaso', sedation: 'sed', alert: 'alert', other: 'other' };
+  const gs = (p.meds || [])
+    .map(g => ({ g, items: (g.items || []).map(x => String(x).trim()).filter(Boolean) }))
+    .filter(x => x.items.length);
+  if (!gs.length) return `<span class="muted">${esc(t('bed.meds.none'))}</span>`;
+  return gs.map(({ g, items }) => chip(hue[g.cat] || 'other', medCatLabel(g), items.join(LIST_SEP()))).join('');
+}
+
+function linesChips(p){
+  const l = p.lines, out = [];
+  if (CVC_KEYS.includes(l.cvc.type)){
+    const vein = l.cvc.vein !== 'none' ? ' · ' + veinText(l.cvc) : '';
+    out.push(chip('cvc', t('lines.cvc'), cvcLabel(l.cvc.type) + vein + ' · ' + sideLabel(l.cvc.side)));
+  }
+  const pivNote = String(l.piv.note || '').trim();
+  if (PIV_VEINS.includes(l.piv.vein) || pivNote){
+    const vein = PIV_VEINS.includes(l.piv.vein) ? veinText(l.piv) + ' · ' + sideLabel(l.piv.side) : '';
+    out.push(chip('piv', t('lines.piv'), [vein, pivNote].filter(Boolean).join(' · ') || t('bed.none')));
+  }
+  if (l.art.site !== 'none') out.push(chip('art', t('lines.art'), artLabel(l.art.site) + ' · ' + sideLabel(l.art.side)));
+  if (l.drain.site !== 'none') out.push(chip('drain', t('lines.drain'), drainLabel(l.drain.site) + (String(l.drain.note || '').trim() ? ' · ' + l.drain.note : '')));
+  TUBE_KEYS.forEach(k => { const x = l.tubes[k]; if (x && x.on) out.push(chip('tube', tubeLabel(k), [x.size, x.date].filter(Boolean).join(' · ') || t('bed.none'))); });
+  if (!out.length) return `<span class="muted">${esc(t('bed.lines.none'))}</span>`;
+  return out.join('');
+}
+
+function flagChips(p, group, keys, hue){
+  const on = keys.filter(k => p[group] && p[group][k] && p[group][k].on);
+  return on.map(k => chip(hue, t('c.' + k), String(p[group][k].note || '').trim() || t('bed.none'))).join('');
+}
+
+function vitalsTiles(p){
+  const cells = [['HR', p.hr, 'bpm'], ['BP', p.bp, 'mmHg'], ['RR', p.rr, '/min'], ['SpO₂', p.spo2, '%'], ['T', p.temp, '°C']];
+  return `<div class="vitals">${cells.map(([k, v, u]) => `<div class="vit"><span class="vit-k">${esc(k)}</span><span class="vit-v">${v === '' || v == null ? '—' : esc(v)}</span><span class="vit-u">${esc(u)}</span></div>`).join('')}</div>`;
+}
+
 export const V = {
   dash(){
     const P = S.pts;
@@ -448,14 +527,35 @@ export const V = {
   bed(){
     const p = S.pts[sel], i = sel;
     if (!p) return emptyNote(t('empty.bed'), addFirstBtn());
+    const infoChips = [
+      p.code ? chip('code', t('f.code'), p.code) : '',
+      !isNone(p.iso) ? chip('iso', t('f.iso'), isoLabel(p.iso)) : '',
+      !isNone(p.allergy) ? chip('alert', t('f.allergy'), p.allergy) : '',
+      p.falls ? chip('warn', t('c.falls'), '') : '',
+      p.press ? chip('warn', t('c.press'), '') : ''
+    ].join('');
+    const id = `<div class="bedid">
+      <div class="bedid-top"><span class="bedid-name">${esc(p.name) || esc(t('dash.new'))}</span><span class="bedid-bed">${esc(p.bed)}</span></div>
+      <div class="bedid-meta">${[p.age && t('f.age') + ' ' + p.age, p.mrn && 'MRN ' + p.mrn, p.day && t('f.day') + ' ' + p.day].filter(Boolean).map(esc).join(' · ')}</div>
+      ${String(p.dx || '').trim() ? `<div class="bedid-dx">${esc(p.dx)}</div>` : ''}
+      ${infoChips ? `<div class="chips">${infoChips}</div>` : ''}
+    </div>`;
+    const assess = flagChips(p, 'assess', ASSESS_KEYS, 'assess');
+    const reco = flagChips(p, 'reco', RECO_KEYS, 'reco');
     const T = [
-      ['S', t('sbar.s'), `<b>${esc(p.name)}</b>، ${esc(p.age)} — ${esc(p.bed)}<br>${esc(p.dx)}<br><b>${esc(p.code) || '—'}</b> | ${esc(isoLabel(p.iso))}<br>${esc(t('f.allergy'))}: <b style="color:var(--r)">${esc(p.allergy) || '—'}</b><br>${bd(p)}`],
-      ['B', t('sbar.b'), `${esc(p.hist)}<br>${esc(t('f.meds'))}: ${esc(medsText(p))}<br>${esc(t('f.lines'))}: ${esc(linesText(p))}`],
-      ['A', t('sbar.a'), `${nb(p)}<br>${esc(t('f.hr'))} ${esc(p.hr)} | ${esc(t('f.bp'))} ${esc(p.bp)} | RR ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | T ${esc(p.temp)}<br>${esc(p.labs)}${assessText(p) ? '<br>' + esc(assessText(p)) : ''}`],
-      ['R', t('sbar.r'), `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>${esc(t('f.call'))}:</b> ${esc(p.call)}${recoText(p) ? '<br>' + esc(recoText(p)) : ''}`]
+      ['S', id],
+      ['B', (String(p.hist || '').trim() ? bedNote(t('bed.hist'), p.hist) : '') +
+        bedBlock(t('f.meds'), medsChips(p)) +
+        bedBlock(t('lines.head'), linesChips(p))],
+      ['A', vitalsTiles(p) +
+        (String(p.labs || '').trim() ? bedNote(t('f.labs'), p.labs) : '') +
+        (assess ? bedBlock(t('bed.assess'), assess) : bedNote(t('bed.assess'), t('bed.assess.none')))],
+      ['R', bedNote(t('bed.tasks'), String(p.tasks || '').trim() || t('bed.none')) +
+        bedNote(t('bed.call'), String(p.call || '').trim() || t('bed.none')) +
+        (reco ? bedBlock(t('sbar.r'), reco) : '')]
     ];
-    const [k, title, h] = T[st];
-    return `<div class="row noprint"><select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="sel=+this.value;st=0;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>${esc(t('bed.step', st + 1))}</b></div><div class="big"><div class="card ${k}"><h3 style="font-size:24px">${k} — ${esc(title)}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="st--;R()">${esc(t('bed.prev'))}</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="st++;R()">${esc(t('bed.next'))}</button></div><small>${esc(t('bed.tip'))}</small>`;
+    const [k, h] = T[st];
+    return `<div class="row noprint"><select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="go('bed',+this.value)">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>${esc(t('bed.step', st + 1))}</b></div><div class="big"><div class="bedcard" style="--h:${SECTION_HUE[k]}" role="region" aria-label="${esc(t('bed.statusAria'))}"><h3 class="bedh"><span class="sbar">${k}</span>${esc(t('sec.' + k.toLowerCase()))}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="bedStep(${st - 1})">${esc(t('bed.prev'))}</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="bedStep(${st + 1})">${esc(t('bed.next'))}</button></div><small>${esc(t('bed.tip'))}</small>`;
   },
 
   prn(){

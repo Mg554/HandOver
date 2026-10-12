@@ -3,11 +3,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b6e8a">
 <title>تسليم التمريض | Bedside Handover</title>
-<style>:root{--bg:#f4f6f9;--c:#fff;--t:#16202c;--m:#64707d;--b:#d9dfe6;--p:#0b6e8a;--ok:#1b8a4b;--w:#c77700;--r:#c62828;--pu:#6a3fb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f151b;--c:#18212a;--t:#e8eef3;--m:#93a0ac;--b:#2c3a47;--p:#38b2d3}}
+<style>:root{--bg:#f4f6f9;--c:#fff;--t:#16202c;--m:#64707d;--m-ink:#5b6672;--b:#d9dfe6;--p:#0b6e8a;--p-ink:#0b6e8a;--ok:#1b8a4b;--w:#a35f00;--r:#c62828;--pu:#6a3fb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f151b;--c:#18212a;--t:#e8eef3;--m:#93a0ac;--m-ink:#4a5560;--b:#2c3a47;--p:#5cc8e6;--p-ink:#1d7f9c}}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--t);font:15px/1.5 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
-header{background:var(--p);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{background:var(--p-ink);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 header h1{font-size:17px;margin:0;flex:1}header select{padding:5px;border-radius:6px;border:0}header label{font-size:13px;color:#fff}
 nav{display:flex;overflow-x:auto;background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 nav button{flex:none;border:0;background:none;color:var(--m);padding:11px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
@@ -25,10 +25,54 @@ textarea{min-height:60px}input:disabled,select:disabled,textarea:disabled{opacit
 .subgrp{border:1px dashed var(--b);border-radius:8px;padding:8px;margin:8px 0}
 .subgrp .row input{flex:1}
 .flagrow{margin:4px 0}.flagrow .noteinput{margin-top:4px}
-.tubewrap{margin-top:8px}
-button.b{background:var(--p);color:#fff;border:0;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer;margin:3px}
-button.b.g{background:var(--m)}button.b.ok{background:var(--ok)}button.b.rd{background:var(--r)}
-.bg{display:inline-block;padding:1px 7px;border-radius:5px;font-size:12px;font-weight:700;margin:1px;color:#fff;background:var(--m)}
+
+/* --- structured line groups (report) --- */
+.lineg{margin:9px 0;border-top:1px solid var(--b);padding-top:9px}
+.lineg:first-child{border-top:0;padding-top:0}
+.lineg-h{font-size:11.5px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.055em;margin-bottom:6px}
+.lineg-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.lineg-b .row{grid-column:1/-1;justify-content:flex-start;gap:10px}
+.lineg-b>textarea{grid-column:1/-1}
+.mini{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;color:var(--m);min-width:0}
+.mini select,.mini input{width:100%}
+
+/* --- category chips --- */
+.chip{--h:215;display:inline-flex;align-items:baseline;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;line-height:1.55;background:hsl(var(--h) 62% 95%);color:hsl(var(--h) 58% 27%);border:1px solid hsl(var(--h) 48% 87%)}
+.chip .k{font-weight:800}
+.chip .v{font-weight:600}
+.chip.vaso{--h:2}.chip.sed{--h:265}.chip.alert{--h:32}.chip.other{--h:215}
+.chip.cvc{--h:192}.chip.piv{--h:205}.chip.art{--h:350}.chip.drain{--h:32}.chip.tube{--h:190}
+.chip.assess{--h:145}.chip.reco{--h:220}.chip.code{--h:215}.chip.iso{--h:270}.chip.warn{--h:32}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* --- bedside cards --- */
+.bedcard{--h:215;background:hsl(var(--h) 60% 98%);border:1px solid hsl(var(--h) 45% 90%);border-radius:14px;padding:14px 15px}
+.bedh{display:flex;align-items:center;gap:10px;font-size:21px;margin:0 0 12px}
+.sbar{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;font-weight:800;font-size:16px;color:#fff;background:hsl(var(--h,215) 58% 40%);flex:none}
+.bedsec{margin:12px 0}.bedsec-h{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);margin:0 0 6px;font-weight:800}
+.bednote{background:var(--c);border:1px solid var(--b);border-radius:11px;padding:10px 12px;margin:8px 0;font-size:13.5px}
+.bednote-h{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);font-weight:800;margin-bottom:3px}
+.muted{color:var(--m);font-size:13px}
+.bedid-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.bedid-name{font-size:24px;font-weight:800}
+.bedid-bed{font-size:13px;font-weight:800;color:var(--m)}
+.bedid-meta{font-size:12.5px;color:var(--m);margin-top:2px}
+.bedid-dx{margin:8px 0;font-size:15px}
+.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:4px 0}
+.vit{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:var(--c);border:1px solid var(--b)}
+.vit-k{font-size:11px;color:var(--m);font-weight:700}
+.vit-v{font-size:20px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.vit-u{font-size:10.5px;color:var(--m)}
+
+::selection{background:rgba(11,110,138,.28)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  .chip{background:hsl(var(--h) 38% 20%);color:hsl(var(--h) 78% 84%);border-color:hsl(var(--h) 32% 30%)}
+  .bedcard{background:hsl(var(--h) 26% 15%);border-color:hsl(var(--h) 22% 26%)}
+  .sbar{background:hsl(var(--h) 52% 48%)}
+}}
+button.b{background:var(--p-ink);color:#fff;border:0;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer;margin:3px}
+button.b.g{background:var(--m-ink)}button.b.ok{background:var(--ok)}button.b.rd{background:var(--r)}
+.bg{display:inline-block;padding:1px 7px;border-radius:5px;font-size:12px;font-weight:700;margin:1px;color:#fff;background:var(--m-ink)}
 .bg.a{background:var(--r)}.bg.f{background:var(--w)}.bg.i{background:var(--pu)}.bg.k{background:#000}
 .S{border-right:5px solid var(--r)}.B{border-right:5px solid var(--w)}.A{border-right:5px solid var(--p)}.R{border-right:5px solid var(--ok)}
 h3{margin:0 0 8px;font-size:15px}
@@ -47,15 +91,15 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--b);paddin
 .paper th,.paper td{border-color:#000;color:#000}.paper th{background:#e6e6e6}
 .a5{border:2px solid #000;padding:10px;margin-bottom:12px;page-break-inside:avoid;font-size:13px}
 .a5 h4{margin:0 0 6px;display:flex;justify-content:space-between}.a5 .bx{border:1px dashed #000;min-height:55px;margin-top:6px;padding:3px;font-size:11px}
-.qr{width:46px;height:46px;border:2px solid #000;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/12px 12px}
+.qr{width:46px;height:46px;border:2px solid #000;background:#fff}
 .trend{margin:6px 0;display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--m)}
 .tchip{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--b)}
 .tchip.hi{background:var(--r);color:#fff;border-color:var(--r)}
-.skip{position:absolute;right:-999px;top:0;background:var(--p);color:#fff;padding:8px 12px;border-radius:0 0 0 6px;z-index:20}
+.skip{position:absolute;right:-999px;top:0;background:var(--p-ink);color:#fff;padding:8px 12px;border-radius:0 0 0 6px;z-index:20}
 .skip:focus{right:0}
 .langsw{display:inline-flex;border:1px solid rgba(255,255,255,.55);border-radius:8px;overflow:hidden}
 .langsw button{border:0;background:transparent;color:#fff;padding:4px 10px;font:inherit;cursor:pointer;opacity:.85}
-.langsw button.on{background:#fff;color:var(--p);font-weight:700;opacity:1}
+.langsw button.on{background:#fff;color:var(--p-ink);font-weight:700;opacity:1}
 dialog{border:1px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);padding:0;max-width:560px;width:92%}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog .dlgbody{padding:14px}
@@ -215,8 +259,9 @@ const D = {
     'lines.cvc.cvc': 'CVC',
     'lines.cvc.temp': 'قسطر مؤقت TEMP',
     'lines.cvc.midline': 'Midline',
-    'lines.piv': 'خط وريدي محيطي (الموقع)',
+    'lines.piv': 'خط وريدي محيطي',
     'lines.art': 'خط شرياني',
+    'lines.site': 'الموقع',
     'lines.art.none': 'لا يوجد',
     'lines.art.radial': 'شعاعي Radial',
     'lines.art.femoral': 'فخذي Femoral',
@@ -238,6 +283,39 @@ const D = {
     'lines.date': 'التاريخ',
     'lines.note': 'خطوط أخرى / ملاحظات',
     'note.add': 'الملاحظات…',
+    'lines.tubes': 'الأنابيب',
+    'lines.cvc.type': 'النوع',
+    'lines.cvc.vein': 'الوريد',
+    'lines.piv.vein': 'الوريد',
+    'lines.veinOther': 'حدّد الوريد',
+    'vein.none': '—',
+    'vein.jugular': 'وداجي (Jugular)',
+    'vein.subclavian': 'تحت الترقوة (Subclavian)',
+    'vein.femoral': 'فخذي (Femoral)',
+    'vein.picc': 'PICC',
+    'vein.antecubital': 'مرفقي (Antecubital)',
+    'vein.basilic': 'بازيلي (Basilic)',
+    'vein.cephalic': 'رأسي (Cephalic)',
+    'vein.forearm': 'ساعد (Forearm)',
+    'vein.hand': 'ظهر اليد (Hand)',
+    'vein.other': 'أخرى',
+    'bed.none': '—',
+    'bed.vitals': 'العلامات الحيوية',
+    'bed.meds.none': 'لا أدوية حرجة',
+    'bed.lines.none': 'لا خطوط/أنابيب',
+    'bed.assess.none': 'لا تقييمات مسجّلة',
+    'bed.reco.none': 'لا توصيات مسجّلة',
+    'bed.statusAria': 'حالة المريض',
+    'bed.hist': 'التاريخ المرضي',
+    'bed.assess': 'بنود التقييم',
+    'bed.tasks': 'المهام القادمة',
+    'bed.call': 'متى أتصل بالطبيب',
+    'lines.head': 'الخطوط والأنابيب',
+    'lines.piv.note': 'ملاحظة',
+    'sec.s': 'الوضع',
+    'sec.b': 'الخلفية',
+    'sec.a': 'التقييم',
+    'sec.r': 'التوصية',
 
     'ver.title': '✍️ التحقق والتوقيع المزدوج',
     'ver.check': '🔎 تحقق قبل التوقيع',
@@ -459,8 +537,9 @@ const D = {
     'lines.cvc.cvc': 'CVC',
     'lines.cvc.temp': 'TEMP cath',
     'lines.cvc.midline': 'Midline',
-    'lines.piv': 'Peripheral IV (site)',
+    'lines.piv': 'Peripheral IV',
     'lines.art': 'Arterial line',
+    'lines.site': 'Site',
     'lines.art.none': 'None',
     'lines.art.radial': 'Radial',
     'lines.art.femoral': 'Femoral',
@@ -482,6 +561,39 @@ const D = {
     'lines.date': 'Date',
     'lines.note': 'Other lines / notes',
     'note.add': 'Note…',
+    'lines.tubes': 'Tubes',
+    'lines.cvc.type': 'Type',
+    'lines.cvc.vein': 'Vein',
+    'lines.piv.vein': 'Vein',
+    'lines.veinOther': 'Specify vein',
+    'vein.none': '—',
+    'vein.jugular': 'Jugular',
+    'vein.subclavian': 'Subclavian',
+    'vein.femoral': 'Femoral',
+    'vein.picc': 'PICC',
+    'vein.antecubital': 'Antecubital',
+    'vein.basilic': 'Basilic',
+    'vein.cephalic': 'Cephalic',
+    'vein.forearm': 'Forearm',
+    'vein.hand': 'Hand / dorsal',
+    'vein.other': 'Other',
+    'bed.none': '—',
+    'bed.vitals': 'Vital signs',
+    'bed.meds.none': 'No critical medications',
+    'bed.lines.none': 'No lines / tubes',
+    'bed.assess.none': 'No assessments recorded',
+    'bed.reco.none': 'No recommendations recorded',
+    'bed.statusAria': 'Patient status',
+    'bed.hist': 'History',
+    'bed.assess': 'Assessment items',
+    'bed.tasks': 'Next tasks',
+    'bed.call': 'Call the doctor when',
+    'lines.head': 'Lines & tubes',
+    'lines.piv.note': 'Detail note',
+    'sec.s': 'Situation',
+    'sec.b': 'Background',
+    'sec.a': 'Assessment',
+    'sec.r': 'Recommendation',
 
     'ver.title': '✍️ Verification & dual sign-off',
     'ver.check': '🔎 Verify before signing',
@@ -614,12 +726,15 @@ const ASSESS_KEYS = ['pain', 'resp', 'fluid', 'wound', 'neuro', 'nutr'];
 const RECO_KEYS = ['pend', 'wait', 'edu'];
 const TUBE_KEYS = ['ett', 'trach', 'peg', 'ngt'];
 const CVC_KEYS = ['cvc', 'temp', 'midline'];
+const CVC_VEINS = ['jugular', 'subclavian', 'femoral', 'picc', 'other'];
+const PIV_VEINS = ['antecubital', 'basilic', 'cephalic', 'forearm', 'hand', 'other'];
 const ART_SITES = ['radial', 'femoral', 'dp'];
 const DRAIN_SITES = ['abd', 'head', 'other'];
 
 // Fresh structured-section defaults.
 const emptyLines = () => ({
-  cvc: 'none', piv: '',
+  cvc: { type: 'none', vein: 'none', veinOther: '', side: 'rt' },
+  piv: { vein: 'none', veinOther: '', side: 'rt', note: '' },
   art: { site: 'none', side: 'rt' },
   drain: { site: 'none', note: '' },
   tubes: Object.fromEntries(TUBE_KEYS.map(k => [k, { on: 0, size: '', date: '' }])),
@@ -659,8 +774,30 @@ function mergeLines(src){
   const out = emptyLines();
   if (typeof src === 'string'){ out.note = src; return out; }
   if (!src || typeof src !== 'object') return out;
-  out.cvc = src.cvc || 'none';
-  out.piv = src.piv != null ? String(src.piv) : '';
+  // Central venous access — accepts the older string form ('cvc' / 'none' / ...).
+  const c = src.cvc;
+  if (typeof c === 'string'){
+    out.cvc = { type: CVC_KEYS.includes(c) ? c : 'none', vein: 'none', veinOther: '', side: 'rt' };
+  } else if (c && typeof c === 'object'){
+    out.cvc = {
+      type: CVC_KEYS.includes(c.type) ? c.type : 'none',
+      vein: CVC_VEINS.includes(c.vein) ? c.vein : 'none',
+      veinOther: c.veinOther != null ? String(c.veinOther) : '',
+      side: c.side === 'lt' ? 'lt' : 'rt'
+    };
+  }
+  // Peripheral venous access — the older free-text site becomes a note.
+  const pv = src.piv;
+  if (typeof pv === 'string'){
+    out.piv = { vein: 'none', veinOther: '', side: 'rt', note: pv };
+  } else if (pv && typeof pv === 'object'){
+    out.piv = {
+      vein: PIV_VEINS.includes(pv.vein) ? pv.vein : 'none',
+      veinOther: pv.veinOther != null ? String(pv.veinOther) : '',
+      side: pv.side === 'lt' ? 'lt' : 'rt',
+      note: pv.note != null ? String(pv.note) : ''
+    };
+  }
   const art = src.art || {};
   out.art = { site: art.site || 'none', side: art.side === 'lt' ? 'lt' : 'rt' };
   const dr = src.drain || {};
@@ -763,16 +900,21 @@ function medsText(p){
     return items.length ? `${medCatLabel(g)}: ${items.join(', ')}` : '';
   }).filter(Boolean).join(' | ');
 }
-const cvcLabel = v => t('lines.cvc.' + (v && v !== 'none' ? v : 'none'));
+const cvcLabel = v => t('lines.cvc.' + (CVC_KEYS.includes(v) ? v : 'none'));
 const artLabel = v => t('lines.art.' + (v && v !== 'none' ? v : 'none'));
 const sideLabel = v => t(v === 'lt' ? 'lines.lt' : 'lines.rt');
 const drainLabel = v => t('lines.drain.' + (v && v !== 'none' ? v : 'none'));
 const tubeLabel = k => t('lines.tube.' + k);
+const veinLabel = v => t('vein.' + (v && v !== 'none' ? v : 'none'));
+const veinText = o => (o && o.vein === 'other') ? (String(o.veinOther || '').trim() || t('vein.other')) : veinLabel(o && o.vein);
 function linesText(p){
   const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
   const out = [];
-  if (l.cvc && l.cvc !== 'none') out.push(`${t('lines.cvc')}: ${cvcLabel(l.cvc)}`);
-  if (l.piv && String(l.piv).trim()) out.push(`${t('lines.piv')}: ${l.piv}`);
+  const c = l.cvc || {};
+  if (CVC_KEYS.includes(c.type)) out.push(`${t('lines.cvc')}: ${cvcLabel(c.type)}${c.vein !== 'none' ? ' · ' + veinText(c) : ''} ${sideLabel(c.side)}`);
+  const pv = l.piv || {};
+  if (PIV_VEINS.includes(pv.vein)) out.push(`${t('lines.piv')}: ${veinText(pv)} ${sideLabel(pv.side)}${pv.note ? ' (' + pv.note + ')' : ''}`);
+  else if (pv.note && String(pv.note).trim()) out.push(`${t('lines.piv')}: ${pv.note}`);
   if (l.art && l.art.site && l.art.site !== 'none') out.push(`${t('lines.art')}: ${artLabel(l.art.site)} ${sideLabel(l.art.side)}`);
   if (l.drain && l.drain.site && l.drain.site !== 'none') out.push(`${t('lines.drain')}: ${drainLabel(l.drain.site)}${l.drain.note ? ' (' + l.drain.note + ')' : ''}`);
   TUBE_KEYS.forEach(k => {
@@ -909,6 +1051,12 @@ function go(tabKey, i){
   R();
 }
 
+// Bedside round is a 4-step SBAR walk; clamped so the buttons can pass st±1.
+function bedStep(n){
+  st = Math.max(0, Math.min(3, n));
+  R();
+}
+
 // Apply language + direction to the static shell.
 function applyLang(){
   const d = document.documentElement;
@@ -1019,23 +1167,49 @@ function tubeRow(i, k, L){
     </span></div>`;
 }
 
+function veinOptsGroup(keys, cur){ return selOpts([['none', t('vein.none')]].concat(keys.map(k => [k, t('vein.' + k)])), cur); }
+
 // Lines / drains / tubes: structured selects + per-tube size/date.
 function linesHTML(i){
   const p = S.pts[i], l = p.lines, L = locked(p), d = L ? 'disabled' : '';
-  const cvc = selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc);
-  const art = selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site);
-  const side = selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], l.art.side);
-  const drain = selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site);
-  return `<div class="grid">
-    <div><label>${esc(t('lines.cvc'))}</label><select ${d} onchange="EN(${i},'lines.cvc',this.value)">${cvc}</select></div>
-    <div><label>${esc(t('lines.piv'))}</label><input ${d} value="${esc(l.piv)}" oninput="EN(${i},'lines.piv',this.value)"></div>
-    <div><label>${esc(t('lines.art'))}</label><select ${d} onchange="EN(${i},'lines.art.site',this.value)">${art}</select></div>
-    <div><label>${esc(t('lines.side'))}</label><select ${d} onchange="EN(${i},'lines.art.side',this.value)">${side}</select></div>
-    <div><label>${esc(t('lines.drain'))}</label><select ${d} onchange="EN(${i},'lines.drain.site',this.value)">${drain}</select></div>
-    <div><label>${esc(t('lines.drain.note'))}</label><input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)"></div>
-  </div>
-  <div class="tubewrap">${TUBE_KEYS.map(k => tubeRow(i, k, L)).join('')}</div>
-  <div style="margin-top:6px"><label>${esc(t('lines.note'))}</label><textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea></div>`;
+  const sel = (path, opts, refresh) => `<select ${d} onchange="${refresh ? 'ENT' : 'EN'}(${i},'${path}',this.value)">${opts}</select>`;
+  const sideSel = path => sel(path, selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], at(p, path)));
+  const group = (title, body) => `<div class="lineg"><div class="lineg-h">${esc(title)}</div><div class="lineg-b">${body}</div></div>`;
+  const mini = (lbl, ctrl) => `<label class="mini"><span>${esc(lbl)}</span>${ctrl}</label>`;
+
+  // Central venous access: type → vein + side (+ a custom vein when "other").
+  let cvc = mini(t('lines.cvc.type'), sel('lines.cvc.type',
+    selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc.type), 1));
+  if (CVC_KEYS.includes(l.cvc.type)){
+    cvc += mini(t('lines.cvc.vein'), sel('lines.cvc.vein', veinOptsGroup(CVC_VEINS, l.cvc.vein), 1));
+    cvc += mini(t('lines.side'), sideSel('lines.cvc.side'));
+    if (l.cvc.vein === 'other') cvc += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.cvc.veinOther)}" oninput="EN(${i},'lines.cvc.veinOther',this.value)">`);
+  }
+
+  // Peripheral venous access: vein + side (+ custom vein) + a detail note.
+  let piv = mini(t('lines.piv.vein'), sel('lines.piv.vein', veinOptsGroup(PIV_VEINS, l.piv.vein), 1));
+  if (PIV_VEINS.includes(l.piv.vein)){
+    piv += mini(t('lines.side'), sideSel('lines.piv.side'));
+    if (l.piv.vein === 'other') piv += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.piv.veinOther)}" oninput="EN(${i},'lines.piv.veinOther',this.value)">`);
+  }
+  piv += mini(t('lines.piv.note'), `<input ${d} value="${esc(l.piv.note)}" oninput="EN(${i},'lines.piv.note',this.value)">`);
+
+  // Arterial line: site + side.
+  let art = mini(t('lines.site'), sel('lines.art.site',
+    selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site), 1));
+  if (l.art.site !== 'none') art += mini(t('lines.side'), sideSel('lines.art.side'));
+
+  // Drain: site + location note.
+  let drain = mini(t('lines.site'), sel('lines.drain.site',
+    selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site)));
+  drain += mini(t('lines.drain.note'), `<input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)">`);
+
+  return group(t('lines.cvc'), cvc)
+    + group(t('lines.piv'), piv)
+    + group(t('lines.art'), art)
+    + group(t('lines.drain'), drain)
+    + group(t('lines.tubes'), TUBE_KEYS.map(k => tubeRow(i, k, L)).join(''))
+    + group(t('lines.note'), `<textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea>`);
 }
 
 // Assessment / recommendation: split items, each with its own editable note box.
@@ -1268,6 +1442,53 @@ function emptyNote(msg, action){
 }
 const addFirstBtn = () => `<button type="button" class="b ok" onclick="openAdd()">${esc(t('empty.addFirst'))}</button>`;
 const noteCard = () => `<div class="card" style="font-size:13px;color:var(--m)">${esc(t('note.local'))}</div>`;
+
+/* -------------------------------------------- bedside presentation (chips) */
+const SECTION_HUE = { S: 352, B: 32, A: 192, R: 145 };
+const LIST_SEP = () => (getLang() === 'ar' ? '، ' : ', ');
+function chip(hue, label, value){
+  const v = value == null || value === '' ? '' : `<span class="v">${esc(value)}</span>`;
+  return `<span class="chip ${hue}"><span class="k">${esc(label)}</span>${v}</span>`;
+}
+const bedBlock = (title, body) => `<section class="bedsec"><h4 class="bedsec-h">${esc(title)}</h4><div class="chips">${body}</div></section>`;
+const bedNote = (title, text) => `<div class="bednote">${title ? `<span class="bednote-h">${esc(title)}</span>` : ''}${esc(text).replace(/\n/g, '<br>')}</div>`;
+
+function medsChips(p){
+  const hue = { vaso: 'vaso', sedation: 'sed', alert: 'alert', other: 'other' };
+  const gs = (p.meds || [])
+    .map(g => ({ g, items: (g.items || []).map(x => String(x).trim()).filter(Boolean) }))
+    .filter(x => x.items.length);
+  if (!gs.length) return `<span class="muted">${esc(t('bed.meds.none'))}</span>`;
+  return gs.map(({ g, items }) => chip(hue[g.cat] || 'other', medCatLabel(g), items.join(LIST_SEP()))).join('');
+}
+
+function linesChips(p){
+  const l = p.lines, out = [];
+  if (CVC_KEYS.includes(l.cvc.type)){
+    const vein = l.cvc.vein !== 'none' ? ' · ' + veinText(l.cvc) : '';
+    out.push(chip('cvc', t('lines.cvc'), cvcLabel(l.cvc.type) + vein + ' · ' + sideLabel(l.cvc.side)));
+  }
+  const pivNote = String(l.piv.note || '').trim();
+  if (PIV_VEINS.includes(l.piv.vein) || pivNote){
+    const vein = PIV_VEINS.includes(l.piv.vein) ? veinText(l.piv) + ' · ' + sideLabel(l.piv.side) : '';
+    out.push(chip('piv', t('lines.piv'), [vein, pivNote].filter(Boolean).join(' · ') || t('bed.none')));
+  }
+  if (l.art.site !== 'none') out.push(chip('art', t('lines.art'), artLabel(l.art.site) + ' · ' + sideLabel(l.art.side)));
+  if (l.drain.site !== 'none') out.push(chip('drain', t('lines.drain'), drainLabel(l.drain.site) + (String(l.drain.note || '').trim() ? ' · ' + l.drain.note : '')));
+  TUBE_KEYS.forEach(k => { const x = l.tubes[k]; if (x && x.on) out.push(chip('tube', tubeLabel(k), [x.size, x.date].filter(Boolean).join(' · ') || t('bed.none'))); });
+  if (!out.length) return `<span class="muted">${esc(t('bed.lines.none'))}</span>`;
+  return out.join('');
+}
+
+function flagChips(p, group, keys, hue){
+  const on = keys.filter(k => p[group] && p[group][k] && p[group][k].on);
+  return on.map(k => chip(hue, t('c.' + k), String(p[group][k].note || '').trim() || t('bed.none'))).join('');
+}
+
+function vitalsTiles(p){
+  const cells = [['HR', p.hr, 'bpm'], ['BP', p.bp, 'mmHg'], ['RR', p.rr, '/min'], ['SpO₂', p.spo2, '%'], ['T', p.temp, '°C']];
+  return `<div class="vitals">${cells.map(([k, v, u]) => `<div class="vit"><span class="vit-k">${esc(k)}</span><span class="vit-v">${v === '' || v == null ? '—' : esc(v)}</span><span class="vit-u">${esc(u)}</span></div>`).join('')}</div>`;
+}
 const V = {
   dash(){
     const P = S.pts;
@@ -1323,14 +1544,35 @@ const V = {
   bed(){
     const p = S.pts[sel], i = sel;
     if (!p) return emptyNote(t('empty.bed'), addFirstBtn());
+    const infoChips = [
+      p.code ? chip('code', t('f.code'), p.code) : '',
+      !isNone(p.iso) ? chip('iso', t('f.iso'), isoLabel(p.iso)) : '',
+      !isNone(p.allergy) ? chip('alert', t('f.allergy'), p.allergy) : '',
+      p.falls ? chip('warn', t('c.falls'), '') : '',
+      p.press ? chip('warn', t('c.press'), '') : ''
+    ].join('');
+    const id = `<div class="bedid">
+      <div class="bedid-top"><span class="bedid-name">${esc(p.name) || esc(t('dash.new'))}</span><span class="bedid-bed">${esc(p.bed)}</span></div>
+      <div class="bedid-meta">${[p.age && t('f.age') + ' ' + p.age, p.mrn && 'MRN ' + p.mrn, p.day && t('f.day') + ' ' + p.day].filter(Boolean).map(esc).join(' · ')}</div>
+      ${String(p.dx || '').trim() ? `<div class="bedid-dx">${esc(p.dx)}</div>` : ''}
+      ${infoChips ? `<div class="chips">${infoChips}</div>` : ''}
+    </div>`;
+    const assess = flagChips(p, 'assess', ASSESS_KEYS, 'assess');
+    const reco = flagChips(p, 'reco', RECO_KEYS, 'reco');
     const T = [
-      ['S', t('sbar.s'), `<b>${esc(p.name)}</b>، ${esc(p.age)} — ${esc(p.bed)}<br>${esc(p.dx)}<br><b>${esc(p.code) || '—'}</b> | ${esc(isoLabel(p.iso))}<br>${esc(t('f.allergy'))}: <b style="color:var(--r)">${esc(p.allergy) || '—'}</b><br>${bd(p)}`],
-      ['B', t('sbar.b'), `${esc(p.hist)}<br>${esc(t('f.meds'))}: ${esc(medsText(p))}<br>${esc(t('f.lines'))}: ${esc(linesText(p))}`],
-      ['A', t('sbar.a'), `${nb(p)}<br>${esc(t('f.hr'))} ${esc(p.hr)} | ${esc(t('f.bp'))} ${esc(p.bp)} | RR ${esc(p.rr)} | SpO₂ ${esc(p.spo2)} | T ${esc(p.temp)}<br>${esc(p.labs)}${assessText(p) ? '<br>' + esc(assessText(p)) : ''}`],
-      ['R', t('sbar.r'), `${esc(p.tasks).replace(/\n/g, '<br>')}<br><b>${esc(t('f.call'))}:</b> ${esc(p.call)}${recoText(p) ? '<br>' + esc(recoText(p)) : ''}`]
+      ['S', id],
+      ['B', (String(p.hist || '').trim() ? bedNote(t('bed.hist'), p.hist) : '') +
+        bedBlock(t('f.meds'), medsChips(p)) +
+        bedBlock(t('lines.head'), linesChips(p))],
+      ['A', vitalsTiles(p) +
+        (String(p.labs || '').trim() ? bedNote(t('f.labs'), p.labs) : '') +
+        (assess ? bedBlock(t('bed.assess'), assess) : bedNote(t('bed.assess'), t('bed.assess.none')))],
+      ['R', bedNote(t('bed.tasks'), String(p.tasks || '').trim() || t('bed.none')) +
+        bedNote(t('bed.call'), String(p.call || '').trim() || t('bed.none')) +
+        (reco ? bedBlock(t('sbar.r'), reco) : '')]
     ];
-    const [k, title, h] = T[st];
-    return `<div class="row noprint"><select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="sel=+this.value;st=0;R()">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>${esc(t('bed.step', st + 1))}</b></div><div class="big"><div class="card ${k}"><h3 style="font-size:24px">${k} — ${esc(title)}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="st--;R()">${esc(t('bed.prev'))}</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="st++;R()">${esc(t('bed.next'))}</button></div><small>${esc(t('bed.tip'))}</small>`;
+    const [k, h] = T[st];
+    return `<div class="row noprint"><select style="width:auto" aria-label="${esc(t('rep.selectAria'))}" onchange="go('bed',+this.value)">${S.pts.map((row, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(row.bed)}</option>`).join('')}</select><b>${esc(t('bed.step', st + 1))}</b></div><div class="big"><div class="bedcard" style="--h:${SECTION_HUE[k]}" role="region" aria-label="${esc(t('bed.statusAria'))}"><h3 class="bedh"><span class="sbar">${k}</span>${esc(t('sec.' + k.toLowerCase()))}</h3>${h}</div></div><div class="row"><button type="button" class="b g" ${st ? '' : 'disabled'} onclick="bedStep(${st - 1})">${esc(t('bed.prev'))}</button><button type="button" class="b" ${st < 3 ? '' : 'disabled'} onclick="bedStep(${st + 1})">${esc(t('bed.next'))}</button></div><small>${esc(t('bed.tip'))}</small>`;
   },
 
   prn(){

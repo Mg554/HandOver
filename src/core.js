@@ -21,12 +21,15 @@ export const ASSESS_KEYS = ['pain', 'resp', 'fluid', 'wound', 'neuro', 'nutr'];
 export const RECO_KEYS = ['pend', 'wait', 'edu'];
 export const TUBE_KEYS = ['ett', 'trach', 'peg', 'ngt'];
 export const CVC_KEYS = ['cvc', 'temp', 'midline'];
+export const CVC_VEINS = ['jugular', 'subclavian', 'femoral', 'picc', 'other'];
+export const PIV_VEINS = ['antecubital', 'basilic', 'cephalic', 'forearm', 'hand', 'other'];
 export const ART_SITES = ['radial', 'femoral', 'dp'];
 export const DRAIN_SITES = ['abd', 'head', 'other'];
 
 // Fresh structured-section defaults.
 export const emptyLines = () => ({
-  cvc: 'none', piv: '',
+  cvc: { type: 'none', vein: 'none', veinOther: '', side: 'rt' },
+  piv: { vein: 'none', veinOther: '', side: 'rt', note: '' },
   art: { site: 'none', side: 'rt' },
   drain: { site: 'none', note: '' },
   tubes: Object.fromEntries(TUBE_KEYS.map(k => [k, { on: 0, size: '', date: '' }])),
@@ -66,8 +69,30 @@ function mergeLines(src){
   const out = emptyLines();
   if (typeof src === 'string'){ out.note = src; return out; }
   if (!src || typeof src !== 'object') return out;
-  out.cvc = src.cvc || 'none';
-  out.piv = src.piv != null ? String(src.piv) : '';
+  // Central venous access — accepts the older string form ('cvc' / 'none' / ...).
+  const c = src.cvc;
+  if (typeof c === 'string'){
+    out.cvc = { type: CVC_KEYS.includes(c) ? c : 'none', vein: 'none', veinOther: '', side: 'rt' };
+  } else if (c && typeof c === 'object'){
+    out.cvc = {
+      type: CVC_KEYS.includes(c.type) ? c.type : 'none',
+      vein: CVC_VEINS.includes(c.vein) ? c.vein : 'none',
+      veinOther: c.veinOther != null ? String(c.veinOther) : '',
+      side: c.side === 'lt' ? 'lt' : 'rt'
+    };
+  }
+  // Peripheral venous access — the older free-text site becomes a note.
+  const pv = src.piv;
+  if (typeof pv === 'string'){
+    out.piv = { vein: 'none', veinOther: '', side: 'rt', note: pv };
+  } else if (pv && typeof pv === 'object'){
+    out.piv = {
+      vein: PIV_VEINS.includes(pv.vein) ? pv.vein : 'none',
+      veinOther: pv.veinOther != null ? String(pv.veinOther) : '',
+      side: pv.side === 'lt' ? 'lt' : 'rt',
+      note: pv.note != null ? String(pv.note) : ''
+    };
+  }
   const art = src.art || {};
   out.art = { site: art.site || 'none', side: art.side === 'lt' ? 'lt' : 'rt' };
   const dr = src.drain || {};
@@ -172,17 +197,22 @@ export function medsText(p){
   }).filter(Boolean).join(' | ');
 }
 
-export const cvcLabel = v => t('lines.cvc.' + (v && v !== 'none' ? v : 'none'));
+export const cvcLabel = v => t('lines.cvc.' + (CVC_KEYS.includes(v) ? v : 'none'));
 export const artLabel = v => t('lines.art.' + (v && v !== 'none' ? v : 'none'));
 export const sideLabel = v => t(v === 'lt' ? 'lines.lt' : 'lines.rt');
 export const drainLabel = v => t('lines.drain.' + (v && v !== 'none' ? v : 'none'));
 export const tubeLabel = k => t('lines.tube.' + k);
+export const veinLabel = v => t('vein.' + (v && v !== 'none' ? v : 'none'));
+export const veinText = o => (o && o.vein === 'other') ? (String(o.veinOther || '').trim() || t('vein.other')) : veinLabel(o && o.vein);
 
 export function linesText(p){
   const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
   const out = [];
-  if (l.cvc && l.cvc !== 'none') out.push(`${t('lines.cvc')}: ${cvcLabel(l.cvc)}`);
-  if (l.piv && String(l.piv).trim()) out.push(`${t('lines.piv')}: ${l.piv}`);
+  const c = l.cvc || {};
+  if (CVC_KEYS.includes(c.type)) out.push(`${t('lines.cvc')}: ${cvcLabel(c.type)}${c.vein !== 'none' ? ' · ' + veinText(c) : ''} ${sideLabel(c.side)}`);
+  const pv = l.piv || {};
+  if (PIV_VEINS.includes(pv.vein)) out.push(`${t('lines.piv')}: ${veinText(pv)} ${sideLabel(pv.side)}${pv.note ? ' (' + pv.note + ')' : ''}`);
+  else if (pv.note && String(pv.note).trim()) out.push(`${t('lines.piv')}: ${pv.note}`);
   if (l.art && l.art.site && l.art.site !== 'none') out.push(`${t('lines.art')}: ${artLabel(l.art.site)} ${sideLabel(l.art.side)}`);
   if (l.drain && l.drain.site && l.drain.site !== 'none') out.push(`${t('lines.drain')}: ${drainLabel(l.drain.site)}${l.drain.note ? ' (' + l.drain.note + ')' : ''}`);
   TUBE_KEYS.forEach(k => {

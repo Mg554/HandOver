@@ -46,7 +46,7 @@ function runBundle(){
 test('built bundle loads with zero data and shows the empty state', () => {
   const { sandbox, get } = runBundle();
   for (const fn of ['R', 'go', 'E', 'chk', 'cp', 'sign', 'addm', 'pr', 'setUser', 'flt', 'exp', 'impf', 'mk', 'news', 'openAdd', 'closeAdd', 'submitAdd', 'delPt', 'switchLang',
-    'medSet', 'medRowAdd', 'medRowDel', 'medCatAdd', 'medCatDel', 'medCatName', 'EN', 'ENT']){
+    'medSet', 'medRowAdd', 'medRowDel', 'medCatAdd', 'medCatDel', 'medCatName', 'EN', 'ENT', 'bedStep']){
     assert.equal(typeof sandbox[fn], 'function', `${fn} should be a global function`);
   }
   assert.ok(get('#m').innerHTML.includes('لا يوجد مرضى'), 'dashboard should show the empty state');
@@ -95,4 +95,37 @@ test('structured inputs: categorized meds, lines and per-item notes', () => {
   // flip an assessment item on → an editable note box appears
   sandbox.ENT(0, 'assess.pain.on', 1);
   assert.ok(get('#assessbox').innerHTML.includes('الملاحظات'), 'assessment note box should appear when checked');
+});
+
+test('bedside mode renders structured cards and colour-coded badges', () => {
+  const { sandbox, get } = runBundle();
+  sandbox.openAdd();
+  get('#a_bed').value = 'ICU-05';
+  get('#a_name').value = 'عمر';
+  sandbox.submitAdd();
+
+  // Populate structured data through the exposed setters.
+  sandbox.ENT(0, 'lines.cvc.type', 'cvc');
+  sandbox.ENT(0, 'lines.cvc.vein', 'jugular');
+  sandbox.ENT(0, 'assess.pain.on', 1);
+  sandbox.EN(0, 'assess.pain.note', 'موضعي 4/10');
+
+  sandbox.go('bed');
+  // Step 1 (Situation) — identity card with a section letter badge.
+  const s1 = get('#m').innerHTML;
+  assert.ok(s1.includes('bedcard'), 'bedside should use a structured card');
+  assert.ok(s1.includes('class="sbar"'), 'section letter badge should render');
+  assert.ok(s1.includes('ICU-05'), 'identity should show the bed');
+
+  // Step 2 (Background) — colour-coded line badge carrying the chosen vein.
+  sandbox.bedStep(1);
+  const bg = get('#m').innerHTML;
+  assert.ok(bg.includes('class="chip cvc"'), 'central line badge should render with its hue');
+  assert.ok(bg.includes('وداجي'), 'the chosen vein should appear in the badge');
+
+  // Step 3 (Assessment) — vitals render as tiles; Step 4 shows the tasks.
+  sandbox.bedStep(2);
+  assert.ok(get('#m').innerHTML.includes('class="vitals"'), 'vitals should render as tiles');
+  sandbox.bedStep(3);
+  assert.ok(get('#m').innerHTML.includes('المهام القادمة'), 'recommendation step should show next tasks');
 });
