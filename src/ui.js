@@ -1,7 +1,7 @@
 // ui.js — rendering and interactions. Functions used by inline HTML handlers must
 // stay top-level so they remain global in the bundled classic script.
 import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel, MED_CATS, ASSESS_KEYS, RECO_KEYS, TUBE_KEYS, CVC_KEYS, CVC_VEINS, PIV_VEINS, medsText, linesText, medCatLabel, cvcLabel, artLabel, sideLabel, drainLabel, tubeLabel, veinText } from './core.js';
-import { S, U, save, log, normalize } from './store.js';
+import { S, U, save, log, normalize, STORE_KEY } from './store.js';
 import { $, toast } from './dom.js';
 import { t, getLang, setLang, isRTL, LANG_KEY } from './i18n.js';
 
@@ -77,7 +77,7 @@ export function F(i, k, l, o = {}){
   } else if (o.ta){
     inp = `<textarea id="${id}" ${dis}${reqAttr} class="${dc(p, k).trim()}" oninput="E(${i},'${k}',this.value)">${esc(p[k])}</textarea>`;
   } else {
-    inp = `<input id="${id}" ${dis}${reqAttr} type="${o.t || 'text'}"${o.t === 'number' ? ' inputmode="decimal"' : ''} value="${esc(p[k])}" oninput="E(${i},'${k}',this.value)">`;
+    inp = `<input id="${id}" ${dis}${reqAttr} type="${o.t || 'text'}"${o.t === 'number' ? ' inputmode="decimal"' : ''} value="${esc(p[k])}" oninput="E(${i},'${k}',this.value)"${VITALS.includes(k) ? ` onchange="EC(${i},'${k}')"` : ''}>`;
   }
   return `<div class="${req}"><label for="${id}">${esc(l)}</label>${inp}</div>`;
 }
@@ -93,13 +93,20 @@ export function E(i, k, v){
   if (locked(p)) return;
   p[k] = v;
   if (VITALS.includes(k)){
-    p.vts = Date.now();
-    pushSnap(p);
     const e = $('#nw');
     if (e) e.innerHTML = nb(p);
   }
   if (!edited[p.bed]){ edited[p.bed] = 1; log('log.edit', p); }
   else save();
+}
+
+// Commit a vitals snapshot when the field is committed (onchange), not per keystroke.
+export function EC(i, k){
+  const p = S.pts[i];
+  if (locked(p)) return;
+  p.vts = Date.now();
+  pushSnap(p);
+  save();
 }
 
 /* ------------------------------------------- structured (categorized) inputs */
@@ -399,6 +406,13 @@ export function exp(){
   } catch (e){ toast(t('pts.exportBad')); }
 }
 
+// Wipe the local store after an explicit confirmation (kept top-level for the inline handler).
+export function resetAll(){
+  if (!confirm(t('pts.confirmReset'))) return;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* storage blocked — ignore */ }
+  location.reload();
+}
+
 export function impf(input){
   const f = input.files && input.files[0];
   if (!f) return;
@@ -502,7 +516,7 @@ export const V = {
     const body = S.pts.length ? `<div id="plist">${ptsList()}</div>` : `<p style="color:var(--m)">${esc(t('empty.pts'))}</p>`;
     return `<div class="card"><h3>${esc(t('pts.title'))}</h3>${tools}${body}
       <button type="button" class="b" onclick="openAdd()">${esc(t('pts.add'))}</button>
-      <button type="button" class="b rd" onclick="if(confirm('${esc(t('pts.confirmReset'))}')){localStorage.removeItem('hv1');location.reload()}">${esc(t('pts.reset'))}</button></div>`;
+      <button type="button" class="b rd" onclick="resetAll()">${esc(t('pts.reset'))}</button></div>`;
   },
 
   rep(){

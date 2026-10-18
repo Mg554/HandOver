@@ -56,7 +56,8 @@ export const blank = {
 };
 
 // Escape untrusted text before injecting it into innerHTML.
-export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// esc is for HTML text / attribute contexts only; never interpolate user data into inline-handler JS.
+export const esc = s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
 
 // Timestamp string used across the UI and the audit log (en-GB, 24h).
 export const ts = (d = new Date()) => d.toLocaleString('en-GB', { hour12: false }).slice(0, 17);

@@ -11,7 +11,11 @@ const full = () => mk({ name: 'محمد', age: 67, mrn: '100231', dx: 'الته�
 test('esc escapes HTML-significant characters', () => {
   assert.equal(esc('<b>&"'), '&lt;b&gt;&amp;&quot;');
   assert.equal(esc(null), '');
-  assert.equal(esc("it's fine"), "it's fine");
+  assert.equal(esc("it's fine"), 'it&#39;s fine');
+});
+
+test('esc also escapes apostrophes and backticks', () => {
+  assert.equal(esc("it's `x`"), 'it&#39;s &#96;x&#96;');
 });
 
 test('mk deep-clones the blank template and applies overrides', () => {

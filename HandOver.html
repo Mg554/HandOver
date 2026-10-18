@@ -761,7 +761,8 @@ const blank = {
 };
 
 // Escape untrusted text before injecting it into innerHTML.
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// esc is for HTML text / attribute contexts only; never interpolate user data into inline-handler JS.
+const esc = s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
 
 // Timestamp string used across the UI and the audit log (en-GB, 24h).
 const ts = (d = new Date()) => d.toLocaleString('en-GB', { hour12: false }).slice(0, 17);
@@ -1106,7 +1107,7 @@ function F(i, k, l, o = {}){
   } else if (o.ta){
     inp = `<textarea id="${id}" ${dis}${reqAttr} class="${dc(p, k).trim()}" oninput="E(${i},'${k}',this.value)">${esc(p[k])}</textarea>`;
   } else {
-    inp = `<input id="${id}" ${dis}${reqAttr} type="${o.t || 'text'}"${o.t === 'number' ? ' inputmode="decimal"' : ''} value="${esc(p[k])}" oninput="E(${i},'${k}',this.value)">`;
+    inp = `<input id="${id}" ${dis}${reqAttr} type="${o.t || 'text'}"${o.t === 'number' ? ' inputmode="decimal"' : ''} value="${esc(p[k])}" oninput="E(${i},'${k}',this.value)"${VITALS.includes(k) ? ` onchange="EC(${i},'${k}')"` : ''}>`;
   }
   return `<div class="${req}"><label for="${id}">${esc(l)}</label>${inp}</div>`;
 }
@@ -1121,13 +1122,20 @@ function E(i, k, v){
   if (locked(p)) return;
   p[k] = v;
   if (VITALS.includes(k)){
-    p.vts = Date.now();
-    pushSnap(p);
     const e = $('#nw');
     if (e) e.innerHTML = nb(p);
   }
   if (!edited[p.bed]){ edited[p.bed] = 1; log('log.edit', p); }
   else save();
+}
+
+// Commit a vitals snapshot when the field is committed (onchange), not per keystroke.
+function EC(i, k){
+  const p = S.pts[i];
+  if (locked(p)) return;
+  p.vts = Date.now();
+  pushSnap(p);
+  save();
 }
 
 /* ------------------------------------------- structured (categorized) inputs */
@@ -1417,6 +1425,13 @@ function exp(){
     toast(t('pts.exportDone'));
   } catch (e){ toast(t('pts.exportBad')); }
 }
+
+// Wipe the local store after an explicit confirmation (kept top-level for the inline handler).
+function resetAll(){
+  if (!confirm(t('pts.confirmReset'))) return;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* storage blocked — ignore */ }
+  location.reload();
+}
 function impf(input){
   const f = input.files && input.files[0];
   if (!f) return;
@@ -1519,7 +1534,7 @@ const V = {
     const body = S.pts.length ? `<div id="plist">${ptsList()}</div>` : `<p style="color:var(--m)">${esc(t('empty.pts'))}</p>`;
     return `<div class="card"><h3>${esc(t('pts.title'))}</h3>${tools}${body}
       <button type="button" class="b" onclick="openAdd()">${esc(t('pts.add'))}</button>
-      <button type="button" class="b rd" onclick="if(confirm('${esc(t('pts.confirmReset'))}')){localStorage.removeItem('hv1');location.reload()}">${esc(t('pts.reset'))}</button></div>`;
+      <button type="button" class="b rd" onclick="resetAll()">${esc(t('pts.reset'))}</button></div>`;
   },
 
   rep(){
