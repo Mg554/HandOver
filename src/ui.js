@@ -217,7 +217,7 @@ function devCard(d, di, L){
     if (d.site === 'other') cells += mini(t('lines.siteOther'), `<input ${dis} maxlength="40" value="${esc(d.siteOther)}" oninput="devSet(${di},'siteOther',this.value)">`);
   }
   if (DEVICE_SIDE.includes(d.kind)) cells += mini(t('lines.side'), `<select ${dis} onchange="devSet(${di},'side',this.value)">${selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], d.side)}</select>`);
-  cells += mini(t(sizeLabelKey(d.kind)), `<input ${dis} maxlength="12" placeholder="${esc(DEVICE_UNIT[d.kind] || '')}" value="${esc(d.size)}" oninput="devSet(${di},'size',this.value)">`);
+  cells += mini(t(sizeLabelKey(d.kind)), `<input ${dis} maxlength="12" value="${esc(d.size)}" oninput="devSet(${di},'size',this.value)">`);
   if (DEVICE_PRESSURE.includes(d.kind)) cells += mini(t('lines.pressure'), `<select ${dis} onchange="devSet(${di},'pressure',this.value)">${selOpts([['', '—'], ['pos', t('lines.pressure.pos')], ['neg', t('lines.pressure.neg')]], d.pressure)}</select>`);
   if (DEVICE_MATERIAL.includes(d.kind)) cells += mini(t('lines.material'), `<select ${dis} onchange="devSet(${di},'material',this.value)">${selOpts([['', '—'], ['silicone', t('lines.material.silicone')], ['latex', t('lines.material.latex')]], d.material)}</select>`);
   if (DEVICE_DEPTH.includes(d.kind)) cells += mini(t('lines.depth'), `<input ${dis} maxlength="8" value="${esc(d.depth)}" oninput="devSet(${di},'depth',this.value)">`);

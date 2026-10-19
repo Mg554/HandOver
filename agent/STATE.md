@@ -1,19 +1,14 @@
 # STATE — single source of truth for the current step (any agent may continue from here)
 
-active_agent: (none)
+active_agent: (none — B1-clean done, awaiting judge)
 last_updated_by: claude-judge, 2026-10-19 (B1-ui added)
 
 ## Roadmap (owner-approved order)
 B1 devices/lines -> B2 meds dose/ml/rate + high-alert -> B3 vitals/O2/fluids/neuro(GCS,RASS)/nutrition -> B4 receive view A4 -> F2 server migration 005 -> P pnpm conversion -> S3 server-mode client.
 Each step: Claude designs -> owner says "<step> approved" -> prompt saved in agent/prompts/ -> agent implements -> Claude judges -> owner commits.
 
-## Current step: B1-clean (then B2 design) — B2 (meds) DESIGN PENDING (judge designs, owner says "B2 approved", prompt saved in agent/prompts/B2.md)
-B1 checkpoint = commit 4325c61. B1-polish is IMPLEMENTED and JUDGED GREEN (73/73 via real `npm run check`, build == HandOver.html, frozen UI untouched: styles.css identical, linesHTML hash identical, devCard diff = the two named label expressions only; rendered EN check done).
-Owner commits B1-polish as the next checkpoint (explicit file list).
-
-### B1-clean (prompt: agent/prompts/B1-clean.md) — owner asked: remove the grey "G"/"Fr"/"mm" placeholder from the size box (plain box) + dedupe i18n lines.size
-### (legacy carry-over note, now covered by B1-clean)
-- [ ] src/i18n.js: remove the 2 DUPLICATE 'lines.size' entries added by B1-polish (AR at ~line 241, EN at ~line 577). The originals (~158 and ~488) already existed in HEAD. Zero other change.
+## Current step: B2 (meds) — DESIGN SENT, awaiting owner's literal "B2 approved" + answers (then judge saves agent/prompts/B2.md)
+B1-clean is IMPLEMENTED and JUDGED GREEN (74/74, build == HandOver.html, frozen untouched, both mutants caught: placeholder re-added -> 1 test fails; duplicate lines.size -> 1 test fails). Owner commits B1-clean next. Commits so far: 4325c61 B1, 8b1ba6e B1-polish.
 
 ## Handoff note
 (none)
@@ -29,6 +24,8 @@ Owner commits B1-polish as the next checkpoint (explicit file list).
 - 2026-10-19 owner Assessment annotations (screenshot) mapped to B3, not forgotten: vitals BP split sys/dia + units; oxygen delivery device list + L/min; fluids types + ml/hr + special (isotonic bicarb, HTS with %); neuro GCS/RASS list + chart popup; nutrition diet list. Meds block = B2.
 
 - 2026-10-19 B1-polish: judged green. Judge findings: (1) agent claimed `lines.size` was missing in HEAD and re-added it — FALSE (it existed in HEAD, 2 entries); result = 2 harmless duplicate keys, to be removed (see carry-over). (2) otherwise exemplary scope discipline. New kind `suprapubic` must be added in F2 (server schema/Zod).
+
+- 2026-10-20 B1-clean: judged green. Cosmetic leftover (not acted on, by design): DEVICE_UNIT imported but unused in ui.js. For F2: server meds items are currently z.string — B2 changes them to objects.
 
 ## Open owner decisions (do not implement until answered)
 - GCS: numeric E/V/M total 3-15; owner asked to remove "NT". Judge recommends optional annotation suffix (T tube / C eye closed) that never changes the number. Decide in B3.

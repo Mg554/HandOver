@@ -478,3 +478,26 @@ test('per-group add: a hostile note/siteOther still renders escaped', () => {
   assert.ok(box.includes('&lt;img src=x onerror=alert(1)&gt;'), 'editor HTML-escapes device text');
   assert.equal(box.includes('<img'), false, 'no raw <img> may reach the editor');
 });
+
+test('B1-clean: size boxes are plain (no placeholder) with unit labels; lines.size is defined once per language', () => {
+  setLang('ar');
+  const ctx = bundle();
+  const { sandbox, get, run } = ctx;
+  seed(ctx, 'DEV-11');
+  for (const k of ['piv', 'chest', 'ett', 'foley']) sandbox.devAdd(k);
+  run('refreshLines(0)');
+  const box = get('#linesbox').innerHTML;
+  // No size input in any device card carries a placeholder attribute.
+  assert.equal(box.includes('placeholder'), false, 'device cards show no placeholder');
+  // The labels above the plain boxes still carry the units.
+  assert.ok(box.includes('المقياس (G)'), 'PIV label keeps Gauge (G)');
+  assert.ok(box.includes('الحجم (Fr)'), 'chest/foley labels keep Size (Fr)');
+  assert.ok(box.includes('الحجم — القطر الداخلي (مم)'), 'ETT label keeps Size — ID (mm)');
+  // 'lines.size' is defined exactly once per language (no duplicates).
+  const src = readFileSync(join(ROOT, 'src', 'i18n.js'), 'utf8');
+  for (const lang of ['ar', 'en']){
+    const block = src.split(lang + ': {')[1].split('},')[0];
+    const hits = block.match(/'lines\.size':/g) || [];
+    assert.equal(hits.length, 1, `${lang} defines lines.size exactly once`);
+  }
+});
