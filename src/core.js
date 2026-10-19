@@ -35,7 +35,7 @@ export const DEVICES = [
   ['hemovac', 'drain'], ['jp', 'drain'], ['pigtail', 'drain'], ['chest', 'drain'], ['nephro', 'drain'], ['evd', 'drain'], ['drain_other', 'drain'],
   ['ett', 'resp'], ['trach', 'resp'],
   ['ngt', 'gi'], ['ogt', 'gi'], ['peg', 'gi'],
-  ['foley', 'urinary'],
+  ['foley', 'urinary'], ['suprapubic', 'urinary'],
   ['other', 'other']
 ];
 export const DEVICE_KINDS = DEVICES.map(([k]) => k);
@@ -65,7 +65,7 @@ export const DEVICE_PRESSURE = ['hemovac'];
 export const DEVICE_MATERIAL = ['foley'];
 export const DEVICE_DEPTH = ['ett'];
 // Size unit hint per kind: shown as the editor placeholder and appended to a bare size in text.
-export const DEVICE_UNIT = { ett: 'mm', trach: 'mm', ngt: 'Fr', ogt: 'Fr', peg: 'Fr', foley: 'Fr', pigtail: 'Fr', chest: 'Fr', nephro: 'Fr', piv: 'G' };
+export const DEVICE_UNIT = { ett: 'mm', trach: 'mm', ngt: 'Fr', ogt: 'Fr', peg: 'Fr', foley: 'Fr', suprapubic: 'Fr', pigtail: 'Fr', chest: 'Fr', nephro: 'Fr', piv: 'G' };
 export const DEVICE_FIELDS = ['id', 'kind', 'site', 'siteOther', 'side', 'size', 'at', 'pressure', 'material', 'depth', 'note'];
 export const MAX_DEVICES = 20;
 
@@ -370,6 +370,12 @@ export const veinText = o => (o && o.vein === 'other') ? (String(o.veinOther || 
 
 // --- device labels (lines.v 2) -------------------------------------------------
 export const kindLabel = k => t('lines.k.' + (DEVICE_KINDS.includes(k) ? k : 'other'));
+
+// Size-field label per device kind (label text only; the placeholder/unit hint is unchanged).
+export const sizeLabelKey = k => (k === 'ett' || k === 'trach') ? 'lines.size.id'
+  : k === 'piv' ? 'lines.size.g'
+  : ['chest', 'pigtail', 'nephro', 'foley', 'suprapubic', 'ngt', 'ogt', 'peg'].includes(k) ? 'lines.size.fr'
+  : 'lines.size';
 export const groupLabel = g => t('lines.grp.' + (DEVICE_GROUPS.includes(g) ? g : 'other'));
 // Site labels reuse the existing vein.* keys where they exist; the newer sites live under lines.site.*.
 export const VEIN_SITES = ['jugular', 'subclavian', 'femoral', 'antecubital', 'basilic', 'cephalic', 'forearm', 'hand', 'other'];

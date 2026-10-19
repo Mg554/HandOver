@@ -333,6 +333,7 @@ const D = {
     'lines.k.ogt': 'أنبوب فموي معدي (OGT)',
     'lines.k.peg': 'PEG',
     'lines.k.foley': 'قسطرة بولية (Foley)',
+    'lines.k.suprapubic': 'قسطرة فوق العانة',
     'lines.k.other': 'أخرى',
     'lines.grp.vascular': 'الدخول الوريدي المركزي والمحيطي والشرايين',
     'lines.grp.drain': 'المصارف',
@@ -363,7 +364,12 @@ const D = {
     'lines.now': 'الآن',
     'lines.dayN': 'اليوم {0}',
     'lines.dateOnly': 'تاريخ فقط: {0}',
+    'lines.size': 'الحجم',
+    'lines.size.id': 'الحجم — القطر الداخلي (مم)',
+    'lines.size.g': 'المقياس (G)',
+    'lines.size.fr': 'الحجم (Fr)',
     'lines.add': 'إضافة جهاز',
+    'lines.devnote': 'ملاحظة',
     'lines.del': 'حذف الجهاز',
     'lines.limit': 'الحد الأقصى 20 جهازاً.',
     'sec.s': 'الوضع',
@@ -663,6 +669,7 @@ const D = {
     'lines.k.ogt': 'OGT',
     'lines.k.peg': 'PEG',
     'lines.k.foley': 'Foley catheter',
+    'lines.k.suprapubic': 'Suprapubic catheter',
     'lines.k.other': 'Other',
     'lines.grp.vascular': 'Vascular access (central, peripheral, arterial)',
     'lines.grp.drain': 'Drains',
@@ -693,7 +700,12 @@ const D = {
     'lines.now': 'Now',
     'lines.dayN': 'Day {0}',
     'lines.dateOnly': 'date only: {0}',
+    'lines.size': 'Size',
+    'lines.size.id': 'Size — ID (mm)',
+    'lines.size.g': 'Gauge (G)',
+    'lines.size.fr': 'Size (Fr)',
     'lines.add': 'Add device',
+    'lines.devnote': 'Note',
     'lines.del': 'Delete device',
     'lines.limit': 'Maximum 20 devices.',
     'sec.s': 'Situation',
@@ -846,7 +858,7 @@ const DEVICES = [
   ['hemovac', 'drain'], ['jp', 'drain'], ['pigtail', 'drain'], ['chest', 'drain'], ['nephro', 'drain'], ['evd', 'drain'], ['drain_other', 'drain'],
   ['ett', 'resp'], ['trach', 'resp'],
   ['ngt', 'gi'], ['ogt', 'gi'], ['peg', 'gi'],
-  ['foley', 'urinary'],
+  ['foley', 'urinary'], ['suprapubic', 'urinary'],
   ['other', 'other']
 ];
 const DEVICE_KINDS = DEVICES.map(([k]) => k);
@@ -876,7 +888,7 @@ const DEVICE_PRESSURE = ['hemovac'];
 const DEVICE_MATERIAL = ['foley'];
 const DEVICE_DEPTH = ['ett'];
 // Size unit hint per kind: shown as the editor placeholder and appended to a bare size in text.
-const DEVICE_UNIT = { ett: 'mm', trach: 'mm', ngt: 'Fr', ogt: 'Fr', peg: 'Fr', foley: 'Fr', pigtail: 'Fr', chest: 'Fr', nephro: 'Fr', piv: 'G' };
+const DEVICE_UNIT = { ett: 'mm', trach: 'mm', ngt: 'Fr', ogt: 'Fr', peg: 'Fr', foley: 'Fr', suprapubic: 'Fr', pigtail: 'Fr', chest: 'Fr', nephro: 'Fr', piv: 'G' };
 const DEVICE_FIELDS = ['id', 'kind', 'site', 'siteOther', 'side', 'size', 'at', 'pressure', 'material', 'depth', 'note'];
 const MAX_DEVICES = 20;
 
@@ -1179,6 +1191,12 @@ const veinText = o => (o && o.vein === 'other') ? (String(o.veinOther || '').tri
 
 // --- device labels (lines.v 2) -------------------------------------------------
 const kindLabel = k => t('lines.k.' + (DEVICE_KINDS.includes(k) ? k : 'other'));
+
+// Size-field label per device kind (label text only; the placeholder/unit hint is unchanged).
+const sizeLabelKey = k => (k === 'ett' || k === 'trach') ? 'lines.size.id'
+  : k === 'piv' ? 'lines.size.g'
+  : ['chest', 'pigtail', 'nephro', 'foley', 'suprapubic', 'ngt', 'ogt', 'peg'].includes(k) ? 'lines.size.fr'
+  : 'lines.size';
 const groupLabel = g => t('lines.grp.' + (DEVICE_GROUPS.includes(g) ? g : 'other'));
 // Site labels reuse the existing vein.* keys where they exist; the newer sites live under lines.site.*.
 const VEIN_SITES = ['jugular', 'subclavian', 'femoral', 'antecubital', 'basilic', 'cephalic', 'forearm', 'hand', 'other'];
@@ -1560,11 +1578,11 @@ function devCard(d, di, L){
     if (d.site === 'other') cells += mini(t('lines.siteOther'), `<input ${dis} maxlength="40" value="${esc(d.siteOther)}" oninput="devSet(${di},'siteOther',this.value)">`);
   }
   if (DEVICE_SIDE.includes(d.kind)) cells += mini(t('lines.side'), `<select ${dis} onchange="devSet(${di},'side',this.value)">${selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], d.side)}</select>`);
-  cells += mini(t('lines.size'), `<input ${dis} maxlength="12" placeholder="${esc(DEVICE_UNIT[d.kind] || '')}" value="${esc(d.size)}" oninput="devSet(${di},'size',this.value)">`);
+  cells += mini(t(sizeLabelKey(d.kind)), `<input ${dis} maxlength="12" placeholder="${esc(DEVICE_UNIT[d.kind] || '')}" value="${esc(d.size)}" oninput="devSet(${di},'size',this.value)">`);
   if (DEVICE_PRESSURE.includes(d.kind)) cells += mini(t('lines.pressure'), `<select ${dis} onchange="devSet(${di},'pressure',this.value)">${selOpts([['', '—'], ['pos', t('lines.pressure.pos')], ['neg', t('lines.pressure.neg')]], d.pressure)}</select>`);
   if (DEVICE_MATERIAL.includes(d.kind)) cells += mini(t('lines.material'), `<select ${dis} onchange="devSet(${di},'material',this.value)">${selOpts([['', '—'], ['silicone', t('lines.material.silicone')], ['latex', t('lines.material.latex')]], d.material)}</select>`);
   if (DEVICE_DEPTH.includes(d.kind)) cells += mini(t('lines.depth'), `<input ${dis} maxlength="8" value="${esc(d.depth)}" oninput="devSet(${di},'depth',this.value)">`);
-  cells += mini(t('lines.note'), `<input ${dis} maxlength="200" value="${esc(d.note)}" oninput="devSet(${di},'note',this.value)">`);
+  cells += mini(t('lines.devnote'), `<input ${dis} maxlength="200" value="${esc(d.note)}" oninput="devSet(${di},'note',this.value)">`);
   const when = `<span class="mini" style="flex:1"><span>${esc(t('lines.date'))}</span>
     <input ${dis} type="datetime-local" style="flex:1" aria-label="${esc(t('lines.date'))}" value="${esc(atDate(d.at) && String(d.at).includes('T') ? d.at : '')}" onchange="devSet(${di},'at',this.value)">${atHint(d)}</span>`;
   return `<div class="subgrp" style="margin:6px 0"><div class="lineg-b">${cells}</div>

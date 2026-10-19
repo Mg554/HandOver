@@ -6,8 +6,8 @@
   "description": "تسليم التمريض عند السرير — offline, single-file bedside nursing handover (SBAR) app",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test",
-    "check": "node build.mjs && node --test"
+    "test": "node --test \"tests/*.test.js\"",
+    "check": "node build.mjs && node --test \"tests/*.test.js\""
   },
   "engines": {
     "node": ">=20"

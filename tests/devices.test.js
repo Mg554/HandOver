@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
   DEVICE_KINDS, DEVICE_GROUP, DEVICE_SITES, DEVICE_SIDE, DEVICE_UNIT, DEVICE_PRESSURE, DEVICE_MATERIAL, DEVICE_DEPTH,
-  MAX_DEVICES, sanitizeDevice, migratePatient, devDay, linesText, mk
+  MAX_DEVICES, sanitizeDevice, migratePatient, devDay, linesText, mk, sizeLabelKey
 } from '../src/core.js';
-import { setLang } from '../src/i18n.js';
+import { setLang, t } from '../src/i18n.js';
 import { normalize } from '../src/store.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -373,7 +373,7 @@ test('migration: the default-shaped record migrates the same way twice', () => {
   assert.deepEqual(migratePatient(once), once);
 });
 
-test('per-group add: a per-group select only lists that group, and the single-kind buttons add', () => {
+test('per-group add: a per-group select only lists that group; urinary now lists foley+suprapubic', () => {
   const ctx = bundle();
   const { sandbox, get, run } = ctx;
   seed(ctx, 'DEV-07');
@@ -392,18 +392,18 @@ test('per-group add: a per-group select only lists that group, and the single-ki
   // (c) the vascular select lists exactly its 6 kinds.
   assert.deepEqual(groups.vascular, ['cvc', 'temp', 'picc', 'midline', 'art', 'piv']);
   assert.ok(!groups.vascular.includes('hemovac') && !groups.vascular.includes('ett') && !groups.vascular.includes('foley'));
-  // (b) urinary has a Foley add button and NO select; other has its own button.
-  assert.ok(box.includes("devAdd('foley')"), 'urinary offers + Foley');
+  // (b) urinary lists exactly foley+suprapubic with an add button; other stays a single button.
+  assert.deepEqual(groups.urinary, ['foley', 'suprapubic']);
+  assert.ok(box.includes("devAdd(document.getElementById('devnew_0_urinary').value)"), 'urinary offers an add button');
   assert.ok(box.includes("devAdd('other')"), 'other offers + Other');
-  assert.ok(!('urinary' in groups), 'urinary must not render a select');
   assert.ok(!('other' in groups), 'other must not render a select');
   // No stale single global select; ids are unique per patient+group.
   assert.equal(box.includes('id="devnew_0"'), false, 'the flat global select is gone');
   assert.equal(new Set(selects.map(m => m[0].match(/id="([^"]+)"/)[1])).size, selects.length, 'add-select ids are unique');
-  // The single-kind buttons really add.
-  sandbox.devAdd('foley');
+  // The urinary select offers foley first; adding via the constant literal works.
+  sandbox.devAdd('suprapubic');
   sandbox.devAdd('other');
-  assert.equal(run('S.pts[0].lines.devices.map(d => d.kind)').join(','), 'foley,other');
+  assert.equal(run('S.pts[0].lines.devices.map(d => d.kind)').join(','), 'suprapubic,other');
 });
 
 test('per-group add: locked patient renders no add controls', () => {
@@ -415,6 +415,52 @@ test('per-group add: locked patient renders no add controls', () => {
   // (d) no selects, no add buttons, no cap row when read-only.
   assert.equal(box.includes('devnew_'), false, 'locked patient shows no add selects');
   assert.equal(box.includes('devAdd('), false, 'locked patient shows no add buttons');
+});
+
+test('B1-polish: sizeLabelKey covers every kind; suprapubic sanitizes; note label uses lines.devnote', () => {
+  // Explicit per-kind table.
+  assert.deepEqual(['ett', 'trach'].map(sizeLabelKey), ['lines.size.id', 'lines.size.id']);
+  assert.equal(sizeLabelKey('piv'), 'lines.size.g');
+  assert.deepEqual(['chest', 'pigtail', 'nephro', 'foley', 'suprapubic', 'ngt', 'ogt', 'peg'].map(sizeLabelKey),
+    Array(8).fill('lines.size.fr'));
+  assert.deepEqual(['cvc', 'temp', 'picc', 'midline', 'art', 'hemovac', 'jp', 'evd', 'drain_other', 'other'].map(sizeLabelKey),
+    Array(10).fill('lines.size'));
+  // Every catalog kind resolves to one of the four keys.
+  DEVICE_KINDS.forEach(k => assert.ok(['lines.size', 'lines.size.id', 'lines.size.g', 'lines.size.fr'].includes(sizeLabelKey(k)), k));
+  // Suprapubic: listed after foley in urinary, unit Fr, no site/side, material foley-only.
+  assert.deepEqual(DEVICE_KINDS.filter(k => DEVICE_GROUP[k] === 'urinary'), ['foley', 'suprapubic']);
+  assert.equal(DEVICE_UNIT.suprapubic, 'Fr');
+  const sp = sanitizeDevice({ kind: 'suprapubic', site: 'x', side: 'rt', size: '14', material: 'silicone', pressure: 'pos', depth: '1', note: 'n' });
+  assert.equal(sp.kind, 'suprapubic');
+  assert.equal(sp.size, '14');
+  assert.equal(sp.note, 'n');
+  assert.equal(sp.site, 'other', 'a stray site on a siteless kind sanitizes to other');
+  assert.equal(sp.siteOther, 'x', 'the stray value is kept as siteOther (data-preserving)');
+  assert.equal(sp.side, '');
+  assert.equal(sp.material, '');
+  assert.equal(sp.pressure, '');
+  assert.equal(sp.depth, '');
+  // i18n: new keys resolve in both languages.
+  for (const l of ['ar', 'en']){
+    setLang(l);
+    assert.notEqual(t('lines.size.id'), 'lines.size.id');
+    assert.notEqual(t('lines.size.g'), 'lines.size.g');
+    assert.notEqual(t('lines.size.fr'), 'lines.size.fr');
+    assert.notEqual(t('lines.k.suprapubic'), 'lines.k.suprapubic');
+    assert.notEqual(t('lines.devnote'), 'lines.devnote');
+  }
+  setLang('ar');
+  // Device note label uses lines.devnote (not the bottom-textarea lines.note).
+  const ctx = bundle();
+  const { sandbox, get, run } = ctx;
+  seed(ctx, 'DEV-10');
+  sandbox.devAdd('cvc');
+  run('refreshLines(0)');
+  const box = get('#linesbox').innerHTML;
+  assert.ok(box.includes('<span>ملاحظة</span>'), 'per-device note input is labelled Note');
+  const card = get('#linesbox').innerHTML.split('<div class="subgrp"')[1].split('<div class="lineg">')[0];
+  assert.ok(card && !card.includes('خطوط أخرى / ملاحظات'), 'the card does not reuse the bottom-textarea label');
+  assert.ok(box.includes('خطوط أخرى / ملاحظات'), 'the bottom textarea keeps its lines.note label');
 });
 
 test('per-group add: a hostile note/siteOther still renders escaped', () => {
