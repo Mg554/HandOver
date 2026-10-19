@@ -1,6 +1,6 @@
 // ui.js — rendering and interactions. Functions used by inline HTML handlers must
 // stay top-level so they remain global in the bundled classic script.
-import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel, MED_CATS, ASSESS_KEYS, RECO_KEYS, TUBE_KEYS, CVC_KEYS, CVC_VEINS, PIV_VEINS, medsText, linesText, medCatLabel, cvcLabel, artLabel, sideLabel, drainLabel, tubeLabel, veinText } from './core.js';
+import { NU, esc, ts, news, nb, bd, pct, check, dc, locked, mk, VITALS, NEWS_ALERT, isoLabel, MED_CATS, ASSESS_KEYS, RECO_KEYS, DEVICE_KINDS, DEVICE_GROUPS, DEVICE_GROUP, DEVICE_SITES, DEVICE_SIDE, DEVICE_PRESSURE, DEVICE_MATERIAL, DEVICE_DEPTH, DEVICE_UNIT, DEVICE_FIELDS, MAX_DEVICES, emptyDevice, sanitizeDevice, migrateLines, atDate, devDay, devHue, devText, kindLabel, groupLabel, siteLabel, legacyLineItems, medsText, linesText, medCatLabel } from './core.js';
 import { S, U, save, log, normalize, STORE_KEY } from './store.js';
 import { $, toast } from './dom.js';
 import { t, getLang, setLang, isRTL, LANG_KEY } from './i18n.js';
@@ -110,8 +110,7 @@ export function EC(i, k){
 }
 
 /* ------------------------------------------- structured (categorized) inputs */
-const at = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
-function setPath(o, path, v){ const ks = path.split('.'); let c = o; for (let j = 0; j < ks.length - 1; j++) c = c[ks[j]]; c[ks[ks.length - 1]] = v; }
+function setPath(o, path, v){ const ks = path.split('.'); let c = o; for (let j = 0; j < ks.length - 1; j++){ if (c[ks[j]] == null || typeof c[ks[j]] !== 'object') c[ks[j]] = {}; c = c[ks[j]]; } c[ks[ks.length - 1]] = v; }
 const medCatKey = c => MED_CATS.includes(c) ? t('med.cat.' + c) : null;
 const selOpts = (pairs, cur) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 
@@ -136,59 +135,123 @@ function medsHTML(i){
   return groups + addCtrl;
 }
 
-function tubeRow(i, k, L){
-  const tb = S.pts[i].lines.tubes[k];
-  return `<div class="row" style="margin:3px 0">
-    <label class="ck"><input type="checkbox" ${tb.on ? 'checked' : ''} ${L ? 'disabled' : ''} onchange="ENT(${i},'lines.tubes.${k}.on',this.checked ? 1 : 0)">${esc(t('lines.tube.' + k))}</label>
-    <span style="display:flex;gap:6px;align-items:center">
-      <input style="width:96px" placeholder="${esc(t('lines.size'))}" value="${esc(tb.size)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.size',this.value)">
-      <input style="width:150px" type="date" aria-label="${esc(t('lines.date'))}" value="${esc(tb.date)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.date',this.value)">
-    </span></div>`;
+/* ---------------------------------------------- devices (lines.v 2) ---------- */
+const DEV_FIELDS = new Set(['kind', 'site', 'siteOther', 'side', 'size', 'at', 'pressure', 'material', 'depth', 'note']);
+// Fields whose editor widgets do not depend on anything else: no re-render on keystroke.
+const DEV_TEXT_FIELDS = new Set(['siteOther', 'size', 'depth', 'note']);
+
+function refreshLines(i){ const b = $('#linesbox'); if (b) b.innerHTML = linesHTML(i); }
+
+// Add a device of the given kind (`kind` comes from a per-group "add" select
+// element, or from a single-kind group's constant button, e.g. devAdd('foley')).
+export function devAdd(kind){
+  const p = S.pts[sel];
+  if (!p || locked(p)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  if (l.devices.length >= MAX_DEVICES){ toast(t('lines.limit')); return; }
+  l.devices.push(emptyDevice(kind));
+  save();
+  refreshLines(sel);
 }
 
-function veinOptsGroup(keys, cur){ return selOpts([['none', t('vein.none')]].concat(keys.map(k => [k, t('vein.' + k)])), cur); }
+export function devDel(di){
+  const p = S.pts[sel];
+  if (!p || locked(p)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  if (!l.devices[di]) return;
+  l.devices.splice(di, 1);
+  save();
+  refreshLines(sel);
+}
 
-// Lines / drains / tubes: structured selects + per-tube size/date.
-function linesHTML(i){
-  const p = S.pts[i], l = p.lines, L = locked(p), d = L ? 'disabled' : '';
-  const sel = (path, opts, refresh) => `<select ${d} onchange="${refresh ? 'ENT' : 'EN'}(${i},'${path}',this.value)">${opts}</select>`;
-  const sideSel = path => sel(path, selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], at(p, path)));
-  const group = (title, body) => `<div class="lineg"><div class="lineg-h">${esc(title)}</div><div class="lineg-b">${body}</div></div>`;
+// Set one whitelisted field of a device, then re-validate it (a changed kind/site
+// drops the extras that no longer apply).
+export function devSet(di, field, v){
+  const p = S.pts[sel];
+  if (!p || locked(p) || !DEV_FIELDS.has(field)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  const d = l.devices[di];
+  if (!d) return;
+  d[field] = v;
+  const clean = sanitizeDevice(d);
+  DEVICE_FIELDS.forEach(k => { delete d[k]; });
+  Object.assign(d, clean);
+  save();
+  if (!DEV_TEXT_FIELDS.has(field)) refreshLines(sel);
+}
+
+// Stamp the insertion date/time — the only thing that ever fills `at` (LOCAL time).
+export function devNow(di){
+  const p = S.pts[sel];
+  if (!p || locked(p)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  const d = l.devices[di];
+  if (!d) return;
+  const n = new Date(), pad = x => String(x).padStart(2, '0');
+  d.at = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}T${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  save();
+  refreshLines(sel);
+}
+
+// Legacy date-only values have no time to show: leave the input empty and hint the date.
+function atHint(d){
+  const bits = [];
+  if (d.at && !String(d.at).includes('T')) bits.push(t('lines.dateOnly', String(d.at)));
+  const day = devDay(d);
+  if (day) bits.push(t('lines.dayN', day));
+  return bits.length ? `<small style="color:var(--m)">${esc(bits.join(' · '))}</small>` : '';
+}
+
+// One device as an editable card.
+function devCard(d, di, L){
+  const dis = L ? 'disabled' : '';
+  const sites = DEVICE_SITES[d.kind] || [];
   const mini = (lbl, ctrl) => `<label class="mini"><span>${esc(lbl)}</span>${ctrl}</label>`;
-
-  // Central venous access: type → vein + side (+ a custom vein when "other").
-  let cvc = mini(t('lines.cvc.type'), sel('lines.cvc.type',
-    selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc.type), 1));
-  if (CVC_KEYS.includes(l.cvc.type)){
-    cvc += mini(t('lines.cvc.vein'), sel('lines.cvc.vein', veinOptsGroup(CVC_VEINS, l.cvc.vein), 1));
-    cvc += mini(t('lines.side'), sideSel('lines.cvc.side'));
-    if (l.cvc.vein === 'other') cvc += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.cvc.veinOther)}" oninput="EN(${i},'lines.cvc.veinOther',this.value)">`);
+  let cells = `<span class="mini"><span>${esc(kindLabel(d.kind))}</span></span>`;
+  if (sites.length){
+    cells += mini(t('lines.site'), `<select ${dis} onchange="devSet(${di},'site',this.value)">${selOpts([['', '—']].concat(sites.map(s => [s, siteLabel(s)])), d.site)}</select>`);
+    if (d.site === 'other') cells += mini(t('lines.siteOther'), `<input ${dis} maxlength="40" value="${esc(d.siteOther)}" oninput="devSet(${di},'siteOther',this.value)">`);
   }
+  if (DEVICE_SIDE.includes(d.kind)) cells += mini(t('lines.side'), `<select ${dis} onchange="devSet(${di},'side',this.value)">${selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], d.side)}</select>`);
+  cells += mini(t('lines.size'), `<input ${dis} maxlength="12" placeholder="${esc(DEVICE_UNIT[d.kind] || '')}" value="${esc(d.size)}" oninput="devSet(${di},'size',this.value)">`);
+  if (DEVICE_PRESSURE.includes(d.kind)) cells += mini(t('lines.pressure'), `<select ${dis} onchange="devSet(${di},'pressure',this.value)">${selOpts([['', '—'], ['pos', t('lines.pressure.pos')], ['neg', t('lines.pressure.neg')]], d.pressure)}</select>`);
+  if (DEVICE_MATERIAL.includes(d.kind)) cells += mini(t('lines.material'), `<select ${dis} onchange="devSet(${di},'material',this.value)">${selOpts([['', '—'], ['silicone', t('lines.material.silicone')], ['latex', t('lines.material.latex')]], d.material)}</select>`);
+  if (DEVICE_DEPTH.includes(d.kind)) cells += mini(t('lines.depth'), `<input ${dis} maxlength="8" value="${esc(d.depth)}" oninput="devSet(${di},'depth',this.value)">`);
+  cells += mini(t('lines.note'), `<input ${dis} maxlength="200" value="${esc(d.note)}" oninput="devSet(${di},'note',this.value)">`);
+  const when = `<span class="mini" style="flex:1"><span>${esc(t('lines.date'))}</span>
+    <input ${dis} type="datetime-local" style="flex:1" aria-label="${esc(t('lines.date'))}" value="${esc(atDate(d.at) && String(d.at).includes('T') ? d.at : '')}" onchange="devSet(${di},'at',this.value)">${atHint(d)}</span>`;
+  return `<div class="subgrp" style="margin:6px 0"><div class="lineg-b">${cells}</div>
+    <div class="row" style="margin-top:6px">${when}
+      <button type="button" class="b" ${L ? 'disabled' : ''} onclick="devNow(${di})">${esc(t('lines.now'))}</button>
+      <button type="button" class="b g" ${L ? 'disabled' : ''} aria-label="${esc(t('lines.del'))}" onclick="devDel(${di})">✕</button></div></div>`;
+}
 
-  // Peripheral venous access: vein + side (+ custom vein) + a detail note.
-  let piv = mini(t('lines.piv.vein'), sel('lines.piv.vein', veinOptsGroup(PIV_VEINS, l.piv.vein), 1));
-  if (PIV_VEINS.includes(l.piv.vein)){
-    piv += mini(t('lines.side'), sideSel('lines.piv.side'));
-    if (l.piv.vein === 'other') piv += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.piv.veinOther)}" oninput="EN(${i},'lines.piv.veinOther',this.value)">`);
-  }
-  piv += mini(t('lines.piv.note'), `<input ${d} value="${esc(l.piv.note)}" oninput="EN(${i},'lines.piv.note',this.value)">`);
-
-  // Arterial line: site + side.
-  let art = mini(t('lines.site'), sel('lines.art.site',
-    selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site), 1));
-  if (l.art.site !== 'none') art += mini(t('lines.side'), sideSel('lines.art.side'));
-
-  // Drain: site + location note.
-  let drain = mini(t('lines.site'), sel('lines.drain.site',
-    selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site)));
-  drain += mini(t('lines.drain.note'), `<input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)">`);
-
-  return group(t('lines.cvc'), cvc)
-    + group(t('lines.piv'), piv)
-    + group(t('lines.art'), art)
-    + group(t('lines.drain'), drain)
-    + group(t('lines.tubes'), TUBE_KEYS.map(k => tubeRow(i, k, L)).join(''))
-    + group(t('lines.note'), `<textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea>`);
+// Lines / drains / tubes: each group section carries its OWN add control in its
+// header row — a compact <select> of that group's kinds + a "+ Add" button for
+// multi-kind groups, or a single "+ <kind label>" button for single-kind groups
+// (urinary -> Foley, other). Empty group = header + its add control only.
+function linesHTML(i){
+  const p = S.pts[i], l = migrateLines(p.lines), L = locked(p);
+  p.lines = l;
+  const group = (title, ctrl, body) => `<div class="lineg"><div class="lineg-h"><span>${esc(title)}</span>${ctrl}</div><div class="lineg-b">${body}</div></div>`;
+  const addCtrl = g => {
+    if (L) return '';
+    const kinds = DEVICE_KINDS.filter(k => (DEVICE_GROUP[k] || 'other') === g);
+    if (kinds.length > 1) return `<span class="lineg-add"><select id="devnew_${i}_${g}" aria-label="${esc(t('lines.add'))} — ${esc(groupLabel(g))}">${kinds.map(k => `<option value="${k}">${esc(kindLabel(k))}</option>`).join('')}</select>`
+      + `<button type="button" class="b" onclick="devAdd(document.getElementById('devnew_${i}_${g}').value)">+ ${esc(t('lines.add'))}</button></span>`;
+    return `<span class="lineg-add"><button type="button" class="b" onclick="devAdd('${kinds[0]}')">+ ${esc(kindLabel(kinds[0]))}</button></span>`;
+  };
+  // 'other' is always shown at the end so a fallback-kind device can always be added.
+  const body = DEVICE_GROUPS.map(g => {
+    const cards = l.devices.map((d, di) => ({ d, di })).filter(x => (DEVICE_GROUP[x.d.kind] || 'other') === g)
+      .map(x => devCard(x.d, x.di, L)).join('');
+    return group(groupLabel(g), addCtrl(g), cards);
+  }).join('');
+  return body + group(t('lines.note'), '', `<textarea ${L ? 'disabled' : ''} maxlength="200" oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea>`);
 }
 
 // Assessment / recommendation: split items, each with its own editable note box.
@@ -459,19 +522,13 @@ function medsChips(p){
 }
 
 function linesChips(p){
-  const l = p.lines, out = [];
-  if (CVC_KEYS.includes(l.cvc.type)){
-    const vein = l.cvc.vein !== 'none' ? ' · ' + veinText(l.cvc) : '';
-    out.push(chip('cvc', t('lines.cvc'), cvcLabel(l.cvc.type) + vein + ' · ' + sideLabel(l.cvc.side)));
-  }
-  const pivNote = String(l.piv.note || '').trim();
-  if (PIV_VEINS.includes(l.piv.vein) || pivNote){
-    const vein = PIV_VEINS.includes(l.piv.vein) ? veinText(l.piv) + ' · ' + sideLabel(l.piv.side) : '';
-    out.push(chip('piv', t('lines.piv'), [vein, pivNote].filter(Boolean).join(' · ') || t('bed.none')));
-  }
-  if (l.art.site !== 'none') out.push(chip('art', t('lines.art'), artLabel(l.art.site) + ' · ' + sideLabel(l.art.side)));
-  if (l.drain.site !== 'none') out.push(chip('drain', t('lines.drain'), drainLabel(l.drain.site) + (String(l.drain.note || '').trim() ? ' · ' + l.drain.note : '')));
-  TUBE_KEYS.forEach(k => { const x = l.tubes[k]; if (x && x.on) out.push(chip('tube', tubeLabel(k), [x.size, x.date].filter(Boolean).join(' · ') || t('bed.none'))); });
+  const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
+  const out = (Array.isArray(l.devices) ? l.devices : []).map(d => {
+    const lbl = kindLabel(d.kind), full = devText(d);
+    return chip(devHue(d), lbl, full.startsWith(lbl) ? full.slice(lbl.length).trim() : full);
+  });
+  // Pre-v2 fields (inert after migration, but an old export may still carry data).
+  legacyLineItems(l).forEach(x => out.push(chip(x.hue, x.label, x.text)));
   if (!out.length) return `<span class="muted">${esc(t('bed.lines.none'))}</span>`;
   return out.join('');
 }

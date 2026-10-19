@@ -24,7 +24,9 @@ textarea{min-height:60px}input:disabled,select:disabled,textarea:disabled{opacit
 /* --- structured line groups (report) --- */
 .lineg{margin:9px 0;border-top:1px solid var(--b);padding-top:9px}
 .lineg:first-child{border-top:0;padding-top:0}
-.lineg-h{font-size:11.5px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.055em;margin-bottom:6px}
+.lineg-h{font-size:11.5px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.055em;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lineg-add{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:normal}
+.lineg-add select{width:auto;max-width:190px;font-size:13px;padding:5px}
 .lineg-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
 .lineg-b .row{grid-column:1/-1;justify-content:flex-start;gap:10px}
 .lineg-b>textarea{grid-column:1/-1}

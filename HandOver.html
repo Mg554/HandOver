@@ -29,7 +29,9 @@ textarea{min-height:60px}input:disabled,select:disabled,textarea:disabled{opacit
 /* --- structured line groups (report) --- */
 .lineg{margin:9px 0;border-top:1px solid var(--b);padding-top:9px}
 .lineg:first-child{border-top:0;padding-top:0}
-.lineg-h{font-size:11.5px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.055em;margin-bottom:6px}
+.lineg-h{font-size:11.5px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.055em;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lineg-add{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:normal}
+.lineg-add select{width:auto;max-width:190px;font-size:13px;padding:5px}
 .lineg-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
 .lineg-b .row{grid-column:1/-1;justify-content:flex-start;gap:10px}
 .lineg-b>textarea{grid-column:1/-1}
@@ -312,6 +314,58 @@ const D = {
     'bed.call': 'متى أتصل بالطبيب',
     'lines.head': 'الخطوط والأنابيب',
     'lines.piv.note': 'ملاحظة',
+    'lines.k.cvc': 'CVC',
+    'lines.k.temp': 'قسطرة مؤقتة (TEMP)',
+    'lines.k.picc': 'PICC',
+    'lines.k.midline': 'Midline',
+    'lines.k.art': 'خط شرياني',
+    'lines.k.piv': 'خط وريدي محيطي (PIV)',
+    'lines.k.hemovac': 'Hemovac',
+    'lines.k.jp': 'Jackson-Pratt',
+    'lines.k.pigtail': 'Pigtail',
+    'lines.k.chest': 'أنبوب صدري',
+    'lines.k.nephro': 'فغر الكلية',
+    'lines.k.evd': 'مصرف بطيني خارجي (EVD)',
+    'lines.k.drain_other': 'مصرف آخر',
+    'lines.k.ett': 'ETT',
+    'lines.k.trach': 'فتحة رغامية Tracheostomy',
+    'lines.k.ngt': 'NGT',
+    'lines.k.ogt': 'أنبوب فموي معدي (OGT)',
+    'lines.k.peg': 'PEG',
+    'lines.k.foley': 'قسطرة بولية (Foley)',
+    'lines.k.other': 'أخرى',
+    'lines.grp.vascular': 'الدخول الوريدي المركزي والمحيطي والشرايين',
+    'lines.grp.drain': 'المصارف',
+    'lines.grp.resp': 'الأنابيب الهوائية',
+    'lines.grp.gi': 'أنابيب هضمية',
+    'lines.grp.urinary': 'قسطرة بولية',
+    'lines.grp.other': 'أخرى',
+    'lines.site.jugular': 'وداجي (Jugular)',
+    'lines.site.subclavian': 'تحت الترقوة (Subclavian)',
+    'lines.site.femoral': 'فخذي (Femoral)',
+    'lines.site.radial': 'شعاعي Radial',
+    'lines.site.brachial': 'عضدي (Brachial)',
+    'lines.site.dorsalis_pedis': 'ظهري قدمي',
+    'lines.site.abdomen': 'بطني (Abd)',
+    'lines.site.chest': 'صدري (Chest)',
+    'lines.site.head': 'رأس (Head)',
+    'lines.site.flank': 'خاصرة (Flank)',
+    'lines.site.pelvis': 'حوض (Pelvis)',
+    'lines.site.other': 'أخرى',
+    'lines.siteOther': 'حدّد الموقع',
+    'lines.pressure': 'الضغط',
+    'lines.pressure.pos': '+ve',
+    'lines.pressure.neg': '-ve',
+    'lines.material': 'الخامة',
+    'lines.material.silicone': 'سيليكون',
+    'lines.material.latex': 'لاتكس',
+    'lines.depth': 'العمق (سم)',
+    'lines.now': 'الآن',
+    'lines.dayN': 'اليوم {0}',
+    'lines.dateOnly': 'تاريخ فقط: {0}',
+    'lines.add': 'إضافة جهاز',
+    'lines.del': 'حذف الجهاز',
+    'lines.limit': 'الحد الأقصى 20 جهازاً.',
     'sec.s': 'الوضع',
     'sec.b': 'الخلفية',
     'sec.a': 'التقييم',
@@ -590,6 +644,58 @@ const D = {
     'bed.call': 'Call the doctor when',
     'lines.head': 'Lines & tubes',
     'lines.piv.note': 'Detail note',
+    'lines.k.cvc': 'CVC',
+    'lines.k.temp': 'TEMP cath',
+    'lines.k.picc': 'PICC',
+    'lines.k.midline': 'Midline',
+    'lines.k.art': 'Arterial line',
+    'lines.k.piv': 'Peripheral IV',
+    'lines.k.hemovac': 'Hemovac',
+    'lines.k.jp': 'Jackson-Pratt',
+    'lines.k.pigtail': 'Pigtail',
+    'lines.k.chest': 'Chest tube',
+    'lines.k.nephro': 'Nephrostomy',
+    'lines.k.evd': 'EVD',
+    'lines.k.drain_other': 'Other drain',
+    'lines.k.ett': 'ETT',
+    'lines.k.trach': 'Tracheostomy',
+    'lines.k.ngt': 'NGT',
+    'lines.k.ogt': 'OGT',
+    'lines.k.peg': 'PEG',
+    'lines.k.foley': 'Foley catheter',
+    'lines.k.other': 'Other',
+    'lines.grp.vascular': 'Vascular access (central, peripheral, arterial)',
+    'lines.grp.drain': 'Drains',
+    'lines.grp.resp': 'Airway tubes',
+    'lines.grp.gi': 'GI tubes',
+    'lines.grp.urinary': 'Urinary catheter',
+    'lines.grp.other': 'Other',
+    'lines.site.jugular': 'Jugular',
+    'lines.site.subclavian': 'Subclavian',
+    'lines.site.femoral': 'Femoral',
+    'lines.site.radial': 'Radial',
+    'lines.site.brachial': 'Brachial',
+    'lines.site.dorsalis_pedis': 'Dorsalis pedis',
+    'lines.site.abdomen': 'Abd',
+    'lines.site.chest': 'Chest',
+    'lines.site.head': 'Head',
+    'lines.site.flank': 'Flank',
+    'lines.site.pelvis': 'Pelvis',
+    'lines.site.other': 'Other',
+    'lines.siteOther': 'Specify site',
+    'lines.pressure': 'Pressure',
+    'lines.pressure.pos': '+ve',
+    'lines.pressure.neg': '-ve',
+    'lines.material': 'Material',
+    'lines.material.silicone': 'Silicone',
+    'lines.material.latex': 'Latex',
+    'lines.depth': 'Depth (cm)',
+    'lines.now': 'Now',
+    'lines.dayN': 'Day {0}',
+    'lines.dateOnly': 'date only: {0}',
+    'lines.add': 'Add device',
+    'lines.del': 'Delete device',
+    'lines.limit': 'Maximum 20 devices.',
     'sec.s': 'Situation',
     'sec.b': 'Background',
     'sec.a': 'Assessment',
@@ -724,6 +830,8 @@ const REQ = ['name', 'age', 'mrn', 'dx', 'code', 'allergy', 'hr', 'bp', 'rr', 's
 const MED_CATS = ['vaso', 'sedation', 'alert', 'other'];       // medication groups
 const ASSESS_KEYS = ['pain', 'resp', 'fluid', 'wound', 'neuro', 'nutr'];
 const RECO_KEYS = ['pend', 'wait', 'edu'];
+
+// Legacy (lines.v 1) vocabularies — kept only so old saved records can be migrated.
 const TUBE_KEYS = ['ett', 'trach', 'peg', 'ngt'];
 const CVC_KEYS = ['cvc', 'temp', 'midline'];
 const CVC_VEINS = ['jugular', 'subclavian', 'femoral', 'picc', 'other'];
@@ -731,14 +839,142 @@ const PIV_VEINS = ['antecubital', 'basilic', 'cephalic', 'forearm', 'hand', 'oth
 const ART_SITES = ['radial', 'femoral', 'dp'];
 const DRAIN_SITES = ['abd', 'head', 'other'];
 
-// Fresh structured-section defaults.
-const emptyLines = () => ({
+// --- device model (lines.v === 2) ---------------------------------------------
+// Catalog: [kind, group]. 'other' is the fallback group for unknown kinds.
+const DEVICES = [
+  ['cvc', 'vascular'], ['temp', 'vascular'], ['picc', 'vascular'], ['midline', 'vascular'], ['art', 'vascular'], ['piv', 'vascular'],
+  ['hemovac', 'drain'], ['jp', 'drain'], ['pigtail', 'drain'], ['chest', 'drain'], ['nephro', 'drain'], ['evd', 'drain'], ['drain_other', 'drain'],
+  ['ett', 'resp'], ['trach', 'resp'],
+  ['ngt', 'gi'], ['ogt', 'gi'], ['peg', 'gi'],
+  ['foley', 'urinary'],
+  ['other', 'other']
+];
+const DEVICE_KINDS = DEVICES.map(([k]) => k);
+const DEVICE_GROUP = Object.fromEntries(DEVICES);
+const DEVICE_GROUPS = ['vascular', 'drain', 'resp', 'gi', 'urinary', 'other'];
+
+// Where each kind may sit. Kinds missing from this map (resp / gi / urinary) have no site.
+const DEVICE_SITES = {
+  cvc: ['jugular', 'subclavian', 'femoral', 'other'],
+  temp: ['jugular', 'subclavian', 'femoral', 'other'],
+  picc: ['basilic', 'cephalic', 'brachial', 'other'],
+  midline: ['basilic', 'cephalic', 'brachial', 'other'],
+  art: ['radial', 'femoral', 'brachial', 'dorsalis_pedis', 'other'],
+  piv: ['antecubital', 'basilic', 'cephalic', 'forearm', 'hand', 'other'],
+  hemovac: ['abdomen', 'chest', 'head', 'flank', 'pelvis', 'other'],
+  jp: ['abdomen', 'chest', 'head', 'flank', 'pelvis', 'other'],
+  pigtail: ['abdomen', 'chest', 'head', 'flank', 'pelvis', 'other'],
+  chest: ['abdomen', 'chest', 'head', 'flank', 'pelvis', 'other'],
+  nephro: ['abdomen', 'chest', 'head', 'flank', 'pelvis', 'other'],
+  evd: ['abdomen', 'chest', 'head', 'flank', 'pelvis', 'other'],
+  drain_other: ['abdomen', 'chest', 'head', 'flank', 'pelvis', 'other']
+};
+// Left/right only makes sense for these kinds.
+const DEVICE_SIDE = ['cvc', 'temp', 'picc', 'midline', 'art', 'piv', 'chest', 'nephro'];
+// Optional extras, per kind.
+const DEVICE_PRESSURE = ['hemovac'];
+const DEVICE_MATERIAL = ['foley'];
+const DEVICE_DEPTH = ['ett'];
+// Size unit hint per kind: shown as the editor placeholder and appended to a bare size in text.
+const DEVICE_UNIT = { ett: 'mm', trach: 'mm', ngt: 'Fr', ogt: 'Fr', peg: 'Fr', foley: 'Fr', pigtail: 'Fr', chest: 'Fr', nephro: 'Fr', piv: 'G' };
+const DEVICE_FIELDS = ['id', 'kind', 'site', 'siteOther', 'side', 'size', 'at', 'pressure', 'material', 'depth', 'note'];
+const MAX_DEVICES = 20;
+
+const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+let devSeq = 0;
+
+// Short unique [a-z0-9] id, generated when missing (or already taken).
+function newDeviceId(taken){
+  let id;
+  do {
+    devSeq++;
+    id = (devSeq.toString(36) + Math.random().toString(36).slice(2, 8)).replace(/[^a-z0-9]/g, '');
+  } while (taken && taken.has(id));
+  return id || 'd1';
+}
+
+// Empty device of a kind. Never pre-fills site / side / date: only the "Now" button stamps `at`.
+function emptyDevice(kind){
+  const k = DEVICE_KINDS.includes(kind) ? kind : 'other';
+  return {
+    id: '', kind: k, site: '', siteOther: '',
+    side: DEVICE_SIDE.includes(k) ? 'rt' : '',
+    size: '', at: '', pressure: '', material: '', depth: '', note: ''
+  };
+}
+
+// Validate one device: unknown kind -> 'other' (data kept), enums that do not belong
+// to the kind are dropped, free text is trimmed and capped.
+function sanitizeDevice(src, taken){
+  const s = (src && typeof src === 'object') ? src : {};
+  const d = emptyDevice(s.kind);
+  const rawSite = s.site == null ? '' : String(s.site).trim();
+  const sites = DEVICE_SITES[d.kind] || [];
+  d.site = rawSite ? (sites.includes(rawSite) ? rawSite : 'other') : '';
+  d.siteOther = d.site === 'other'
+    ? (clip(s.siteOther, 40) || (rawSite && !sites.includes(rawSite) ? clip(rawSite, 40) : ''))
+    : '';
+  d.side = DEVICE_SIDE.includes(d.kind) ? (s.side === 'lt' ? 'lt' : 'rt') : '';
+  d.size = clip(s.size, 12);
+  d.at = validAt(s.at) ? String(s.at) : '';
+  d.pressure = DEVICE_PRESSURE.includes(d.kind) && (s.pressure === 'pos' || s.pressure === 'neg') ? s.pressure : '';
+  d.material = DEVICE_MATERIAL.includes(d.kind) && (s.material === 'silicone' || s.material === 'latex') ? s.material : '';
+  d.depth = DEVICE_DEPTH.includes(d.kind) ? clip(s.depth, 8) : '';
+  d.note = clip(s.note, 200);
+  const id = String(s.id || '');
+  d.id = (/^[a-z0-9]{1,12}$/.test(id) && !(taken && taken.has(id))) ? id : newDeviceId(taken);
+  if (taken) taken.add(d.id);
+  return d;
+}
+
+// Device list for a record, sanitized and capped at MAX_DEVICES.
+function migrateDevices(list){
+  const taken = new Set();
+  return (Array.isArray(list) ? list : []).slice(0, MAX_DEVICES).map(d => sanitizeDevice(d, taken));
+}
+
+// --- device dates -------------------------------------------------------------
+const AT_FULL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+const AT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+// 'YYYY-MM-DDTHH:mm' or legacy 'YYYY-MM-DD' -> a LOCAL Date; anything else -> null.
+function atDate(v){
+  const s = String(v == null ? '' : v);
+  let m = AT_FULL.exec(s), y, mo, da, h = 0, mi = 0;
+  if (m){ [, y, mo, da, h, mi] = m.map(Number); }
+  else {
+    m = AT_DATE.exec(s);
+    if (!m) return null;
+    [, y, mo, da] = m.map(Number);
+  }
+  const d = new Date(y, mo - 1, da, h, mi);       // local time, never UTC
+  const ok = d.getFullYear() === y && d.getMonth() === mo - 1 && d.getDate() === da
+    && d.getHours() === h && d.getMinutes() === mi;
+  return ok ? d : null;
+}
+const validAt = v => atDate(v) !== null;
+const DAY_MS = 864e5;
+const dayOf = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+
+// Days since insertion, counting the insertion calendar day as Day 1 (LOCAL days).
+// `now` is a parameter so the helper stays testable.
+function devDay(d, now = Date.now()){
+  const at = atDate(d && d.at);
+  if (!at) return null;
+  const n = now instanceof Date ? now : new Date(now);
+  if (at.getTime() > n.getTime()) return null;    // dated in the future -> no day yet
+  return Math.round((dayOf(n) - dayOf(at)) / DAY_MS) + 1;
+}
+
+// Fresh structured-section defaults (lines.v 2: a flat device list).
+const emptyLines = () => ({ v: 2, devices: [], note: '' });
+// Pre-v2 fields, kept at inert defaults after migration so older exports still read cleanly.
+const legacyLines = () => ({
   cvc: { type: 'none', vein: 'none', veinOther: '', side: 'rt' },
   piv: { vein: 'none', veinOther: '', side: 'rt', note: '' },
   art: { site: 'none', side: 'rt' },
   drain: { site: 'none', note: '' },
-  tubes: Object.fromEntries(TUBE_KEYS.map(k => [k, { on: 0, size: '', date: '' }])),
-  note: ''
+  tubes: Object.fromEntries(TUBE_KEYS.map(k => [k, { on: 0, size: '', date: '' }]))
 });
 const emptyAssess = () => Object.fromEntries(ASSESS_KEYS.map(k => [k, { on: 0, note: '' }]));
 const emptyReco = () => Object.fromEntries(RECO_KEYS.map(k => [k, { on: 0, note: '' }]));
@@ -771,43 +1007,75 @@ const ts = (d = new Date()) => d.toLocaleString('en-GB', { hour12: false }).slic
 function mk(o){ return Object.assign(JSON.parse(JSON.stringify(blank)), o); }
 
 // ---- structured-section migration (keeps older saved records working) --------
-function mergeLines(src){
-  const out = emptyLines();
-  if (typeof src === 'string'){ out.note = src; return out; }
-  if (!src || typeof src !== 'object') return out;
-  // Central venous access — accepts the older string form ('cvc' / 'none' / ...).
-  const c = src.cvc;
-  if (typeof c === 'string'){
-    out.cvc = { type: CVC_KEYS.includes(c) ? c : 'none', vein: 'none', veinOther: '', side: 'rt' };
-  } else if (c && typeof c === 'object'){
-    out.cvc = {
-      type: CVC_KEYS.includes(c.type) ? c.type : 'none',
-      vein: CVC_VEINS.includes(c.vein) ? c.vein : 'none',
-      veinOther: c.veinOther != null ? String(c.veinOther) : '',
-      side: c.side === 'lt' ? 'lt' : 'rt'
-    };
+// Map the pre-v2 fields into devices. A device is created only when some field is
+// non-default; the legacy keys are kept back at their inert defaults.
+function legacyDevices(src){
+  const raw = (src && typeof src === 'object') ? src : {};
+  const devices = [];
+  const taken = new Set();
+  const take = d => devices.push(sanitizeDevice(d, taken));
+  const asObj = x => (x && typeof x === 'object') ? x : {};
+
+  // Central venous access — old `cvc.type` is none | cvc | temp | midline (CVC_KEYS).
+  let c = typeof raw.cvc === 'string' ? { type: raw.cvc } : raw.cvc;
+  c = asObj(c);
+  const cvcType = CVC_KEYS.includes(c.type) ? c.type : 'none';
+  if (cvcType !== 'none'){
+    // The old default shape stored vein 'none' for "no site" — normalize it (and
+    // empty) to '' so it never sanitizes to site 'other' + siteOther 'none'.
+    // Old 'picc' vein is not a site -> sanitized to 'other' with a PICC tag.
+    const cvcVein = (!c.vein || c.vein === 'none') ? '' : String(c.vein);
+    take({
+      kind: cvcType === 'temp' ? 'temp' : cvcType === 'midline' ? 'midline' : 'cvc',
+      site: cvcVein,
+      siteOther: c.veinOther || (cvcVein === 'picc' ? 'PICC' : ''),
+      side: c.side
+    });
   }
-  // Peripheral venous access — the older free-text site becomes a note.
-  const pv = src.piv;
-  if (typeof pv === 'string'){
-    out.piv = { vein: 'none', veinOther: '', side: 'rt', note: pv };
-  } else if (pv && typeof pv === 'object'){
-    out.piv = {
-      vein: PIV_VEINS.includes(pv.vein) ? pv.vein : 'none',
-      veinOther: pv.veinOther != null ? String(pv.veinOther) : '',
-      side: pv.side === 'lt' ? 'lt' : 'rt',
-      note: pv.note != null ? String(pv.note) : ''
-    };
+
+  // Peripheral venous access — old free-text `piv` string becomes a note.
+  let pv = typeof raw.piv === 'string' ? { note: raw.piv } : raw.piv;
+  pv = asObj(pv);
+  const pvSite = PIV_VEINS.includes(pv.vein) ? pv.vein : '';
+  if (pvSite || (pv.note && String(pv.note).trim()) || pv.side === 'lt'){
+    take({ kind: 'piv', site: pvSite, siteOther: pv.veinOther, side: pv.side, note: pv.note });
   }
-  const art = src.art || {};
-  out.art = { site: art.site || 'none', side: art.side === 'lt' ? 'lt' : 'rt' };
-  const dr = src.drain || {};
-  out.drain = { site: dr.site || 'none', note: dr.note != null ? String(dr.note) : '' };
+
+  // Arterial line — old 'dp' site becomes dorsalis_pedis.
+  const art = asObj(raw.art);
+  if (art.site && art.site !== 'none'){
+    take({ kind: 'art', site: String(art.site) === 'dp' ? 'dorsalis_pedis' : art.site, side: art.side });
+  }
+
+  // Drain — the old type was never recorded, so it becomes a generic drain.
+  // The old default shape stored site 'none' for "no site" — normalize it (and
+  // empty) to '' so it never sanitizes to site 'other' + siteOther 'none'.
+  const dr = asObj(raw.drain);
+  const drainSite = (!dr.site || dr.site === 'none') ? '' : String(dr.site);
+  if (drainSite || (dr.note && String(dr.note).trim())){
+    const SITE_ALIAS = { abd: 'abdomen', head: 'head', other: 'other' };
+    take({ kind: 'drain_other', site: SITE_ALIAS[drainSite] || drainSite, note: dr.note });
+  }
+
+  // Tubes — only the switched-on ones become devices; old `ngt` is tagged NGT/OGT.
   TUBE_KEYS.forEach(k => {
-    const x = (src.tubes && src.tubes[k]) || {};
-    out.tubes[k] = { on: x.on ? 1 : 0, size: x.size != null ? String(x.size) : '', date: x.date != null ? String(x.date) : '' };
+    const x = asObj(asObj(raw.tubes)[k]);
+    if (!x.on) return;
+    take({ kind: k, size: x.size, at: x.date, note: k === 'ngt' ? 'NGT/OGT' : '' });
   });
-  out.note = src.note != null ? String(src.note) : '';
+
+  return Object.assign(legacyLines(), { devices: devices.slice(0, MAX_DEVICES) });
+}
+
+// Any `lines` value (v1 shape, string, null, garbage or already v2) -> lines.v 2.
+// Idempotent: a v2 record is only re-sanitized, its shape is never changed again.
+function migrateLines(src){
+  if (src && typeof src === 'object' && src.v === 2){
+    return Object.assign({}, src, { v: 2, devices: migrateDevices(src.devices), note: src.note != null ? String(src.note) : '' });
+  }
+  const out = legacyDevices(src);
+  out.v = 2;
+  out.note = typeof src === 'string' ? src : (src && src.note != null ? String(src.note) : '');
   return out;
 }
 
@@ -826,8 +1094,8 @@ function migratePatient(p){
   if (typeof out.meds === 'string'){ const s = out.meds.trim(); out.meds = s ? [{ cat: 'other', label: '', items: [s] }] : []; }
   if (!Array.isArray(out.meds)) out.meds = [];
   out.meds = out.meds.map(g => ({ cat: (g && g.cat) || '', label: (g && g.label) || '', items: (Array.isArray(g && g.items) ? g.items : []).map(String) }));
-  // Lines / drains / tubes.
-  out.lines = mergeLines(out.lines);
+  // Lines / drains / tubes (any old shape is upgraded to the v2 device list).
+  out.lines = migrateLines(out.lines);
   // Assessment / recommendation: keep legacy boolean flags.
   const legacyAssess = {}, legacyReco = {};
   ASSESS_KEYS.forEach(k => { if (out[k] !== undefined){ legacyAssess[k] = out[k]; delete out[k]; } });
@@ -908,20 +1176,67 @@ const drainLabel = v => t('lines.drain.' + (v && v !== 'none' ? v : 'none'));
 const tubeLabel = k => t('lines.tube.' + k);
 const veinLabel = v => t('vein.' + (v && v !== 'none' ? v : 'none'));
 const veinText = o => (o && o.vein === 'other') ? (String(o.veinOther || '').trim() || t('vein.other')) : veinLabel(o && o.vein);
-function linesText(p){
-  const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
+
+// --- device labels (lines.v 2) -------------------------------------------------
+const kindLabel = k => t('lines.k.' + (DEVICE_KINDS.includes(k) ? k : 'other'));
+const groupLabel = g => t('lines.grp.' + (DEVICE_GROUPS.includes(g) ? g : 'other'));
+// Site labels reuse the existing vein.* keys where they exist; the newer sites live under lines.site.*.
+const VEIN_SITES = ['jugular', 'subclavian', 'femoral', 'antecubital', 'basilic', 'cephalic', 'forearm', 'hand', 'other'];
+const siteLabel = v => (VEIN_SITES.includes(v) ? t('vein.' + v) : t('lines.site.' + v));
+const devHue = d => {
+  const g = DEVICE_GROUP[d.kind] || 'other';
+  return g === 'vascular' ? (d.kind === 'piv' ? 'piv' : d.kind === 'art' ? 'art' : 'cvc')
+    : g === 'drain' ? 'drain' : 'tube';
+};
+
+// '16' + unit Fr -> '16 Fr'; a size that already carries a unit is left alone.
+const fitUnit = (s, u) => (u && !new RegExp(u, 'i').test(s)) ? s + ' ' + u : s;
+
+// " — 12/10 14:30, Day 3" (or " — 12/10/2026" for a legacy date-only value).
+function atSuffix(d, now){
+  const dt = atDate(d.at);
+  if (!dt) return '';
+  const pad = n => String(n).padStart(2, '0');
+  const date = `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}`;
+  const when = String(d.at).includes('T') ? `${date} ${pad(dt.getHours())}:${pad(dt.getMinutes())}` : `${date}/${dt.getFullYear()}`;
+  const day = devDay(d, now);
+  return ` — ${when}${day ? `, ${t('lines.dayN', day)}` : ''}`;
+}
+
+// One device as a plain-text line: "CVC jugular rt 7Fr — 12/10 14:30, Day 3".
+function devText(d, now = Date.now()){
+  const parts = [kindLabel(d.kind)];
+  if (d.site) parts.push(d.site === 'other' ? (String(d.siteOther || '').trim() || siteLabel('other')) : siteLabel(d.site));
+  if (d.side) parts.push(sideLabel(d.side));
+  if (d.size) parts.push(fitUnit(String(d.size), DEVICE_UNIT[d.kind]));
+  if (d.depth && String(d.depth).trim()) parts.push(/cm/i.test(String(d.depth)) ? String(d.depth).trim() : String(d.depth).trim() + ' cm');
+  if (d.pressure) parts.push(t(d.pressure === 'pos' ? 'lines.pressure.pos' : 'lines.pressure.neg'));
+  if (d.material) parts.push(t('lines.material.' + d.material));
+  if (d.note && String(d.note).trim()) parts.push('(' + String(d.note).trim() + ')');
+  return parts.join(' ') + atSuffix(d, now);
+}
+
+// Pre-v2 fields still sitting on a record (they are inert after migration, but an old
+// export may carry real data) — kept readable in the bedside chips and on paper.
+function legacyLineItems(l){
   const out = [];
   const c = l.cvc || {};
-  if (CVC_KEYS.includes(c.type)) out.push(`${t('lines.cvc')}: ${cvcLabel(c.type)}${c.vein !== 'none' ? ' · ' + veinText(c) : ''} ${sideLabel(c.side)}`);
+  if (CVC_KEYS.includes(c.type)) out.push({ hue: 'cvc', label: t('lines.cvc'), text: `${cvcLabel(c.type)}${c.vein && c.vein !== 'none' ? ' · ' + veinText(c) : ''} · ${sideLabel(c.side)}` });
   const pv = l.piv || {};
-  if (PIV_VEINS.includes(pv.vein)) out.push(`${t('lines.piv')}: ${veinText(pv)} ${sideLabel(pv.side)}${pv.note ? ' (' + pv.note + ')' : ''}`);
-  else if (pv.note && String(pv.note).trim()) out.push(`${t('lines.piv')}: ${pv.note}`);
-  if (l.art && l.art.site && l.art.site !== 'none') out.push(`${t('lines.art')}: ${artLabel(l.art.site)} ${sideLabel(l.art.side)}`);
-  if (l.drain && l.drain.site && l.drain.site !== 'none') out.push(`${t('lines.drain')}: ${drainLabel(l.drain.site)}${l.drain.note ? ' (' + l.drain.note + ')' : ''}`);
-  TUBE_KEYS.forEach(k => {
-    const x = l.tubes && l.tubes[k];
-    if (x && x.on) out.push(`${tubeLabel(k)}${x.size ? ' ' + x.size : ''}${x.date ? ' @' + x.date : ''}`);
-  });
+  const pivNote = String(pv.note || '').trim();
+  if (PIV_VEINS.includes(pv.vein) || pivNote){
+    const vein = PIV_VEINS.includes(pv.vein) ? veinText(pv) + ' · ' + sideLabel(pv.side) : '';
+    out.push({ hue: 'piv', label: t('lines.piv'), text: [vein, pivNote].filter(Boolean).join(' · ') || t('bed.none') });
+  }
+  if (l.art && l.art.site && l.art.site !== 'none') out.push({ hue: 'art', label: t('lines.art'), text: artLabel(l.art.site) + ' · ' + sideLabel(l.art.side) });
+  if (l.drain && l.drain.site && l.drain.site !== 'none') out.push({ hue: 'drain', label: t('lines.drain'), text: drainLabel(l.drain.site) + (String(l.drain.note || '').trim() ? ' · ' + l.drain.note : '') });
+  TUBE_KEYS.forEach(k => { const x = l.tubes && l.tubes[k]; if (x && x.on) out.push({ hue: 'tube', label: tubeLabel(k), text: [x.size, x.date].filter(Boolean).join(' · ') || t('bed.none') }); });
+  return out;
+}
+function linesText(p, now = Date.now()){
+  const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
+  const out = (Array.isArray(l.devices) ? l.devices : []).map(d => devText(d, now));
+  legacyLineItems(l).forEach(x => out.push(`${x.label}: ${x.text}`));
   if (l.note && String(l.note).trim()) out.push(String(l.note));
   return out.join(' | ');
 }
@@ -1139,8 +1454,7 @@ function EC(i, k){
 }
 
 /* ------------------------------------------- structured (categorized) inputs */
-const at = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
-function setPath(o, path, v){ const ks = path.split('.'); let c = o; for (let j = 0; j < ks.length - 1; j++) c = c[ks[j]]; c[ks[ks.length - 1]] = v; }
+function setPath(o, path, v){ const ks = path.split('.'); let c = o; for (let j = 0; j < ks.length - 1; j++){ if (c[ks[j]] == null || typeof c[ks[j]] !== 'object') c[ks[j]] = {}; c = c[ks[j]]; } c[ks[ks.length - 1]] = v; }
 const medCatKey = c => MED_CATS.includes(c) ? t('med.cat.' + c) : null;
 const selOpts = (pairs, cur) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 
@@ -1165,59 +1479,122 @@ function medsHTML(i){
   return groups + addCtrl;
 }
 
-function tubeRow(i, k, L){
-  const tb = S.pts[i].lines.tubes[k];
-  return `<div class="row" style="margin:3px 0">
-    <label class="ck"><input type="checkbox" ${tb.on ? 'checked' : ''} ${L ? 'disabled' : ''} onchange="ENT(${i},'lines.tubes.${k}.on',this.checked ? 1 : 0)">${esc(t('lines.tube.' + k))}</label>
-    <span style="display:flex;gap:6px;align-items:center">
-      <input style="width:96px" placeholder="${esc(t('lines.size'))}" value="${esc(tb.size)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.size',this.value)">
-      <input style="width:150px" type="date" aria-label="${esc(t('lines.date'))}" value="${esc(tb.date)}" ${(L || !tb.on) ? 'disabled' : ''} oninput="EN(${i},'lines.tubes.${k}.date',this.value)">
-    </span></div>`;
+/* ---------------------------------------------- devices (lines.v 2) ---------- */
+const DEV_FIELDS = new Set(['kind', 'site', 'siteOther', 'side', 'size', 'at', 'pressure', 'material', 'depth', 'note']);
+// Fields whose editor widgets do not depend on anything else: no re-render on keystroke.
+const DEV_TEXT_FIELDS = new Set(['siteOther', 'size', 'depth', 'note']);
+
+function refreshLines(i){ const b = $('#linesbox'); if (b) b.innerHTML = linesHTML(i); }
+
+// Add a device of the given kind (`kind` comes from a per-group "add" select
+// element, or from a single-kind group's constant button, e.g. devAdd('foley')).
+function devAdd(kind){
+  const p = S.pts[sel];
+  if (!p || locked(p)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  if (l.devices.length >= MAX_DEVICES){ toast(t('lines.limit')); return; }
+  l.devices.push(emptyDevice(kind));
+  save();
+  refreshLines(sel);
+}
+function devDel(di){
+  const p = S.pts[sel];
+  if (!p || locked(p)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  if (!l.devices[di]) return;
+  l.devices.splice(di, 1);
+  save();
+  refreshLines(sel);
 }
 
-function veinOptsGroup(keys, cur){ return selOpts([['none', t('vein.none')]].concat(keys.map(k => [k, t('vein.' + k)])), cur); }
+// Set one whitelisted field of a device, then re-validate it (a changed kind/site
+// drops the extras that no longer apply).
+function devSet(di, field, v){
+  const p = S.pts[sel];
+  if (!p || locked(p) || !DEV_FIELDS.has(field)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  const d = l.devices[di];
+  if (!d) return;
+  d[field] = v;
+  const clean = sanitizeDevice(d);
+  DEVICE_FIELDS.forEach(k => { delete d[k]; });
+  Object.assign(d, clean);
+  save();
+  if (!DEV_TEXT_FIELDS.has(field)) refreshLines(sel);
+}
 
-// Lines / drains / tubes: structured selects + per-tube size/date.
-function linesHTML(i){
-  const p = S.pts[i], l = p.lines, L = locked(p), d = L ? 'disabled' : '';
-  const sel = (path, opts, refresh) => `<select ${d} onchange="${refresh ? 'ENT' : 'EN'}(${i},'${path}',this.value)">${opts}</select>`;
-  const sideSel = path => sel(path, selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], at(p, path)));
-  const group = (title, body) => `<div class="lineg"><div class="lineg-h">${esc(title)}</div><div class="lineg-b">${body}</div></div>`;
+// Stamp the insertion date/time — the only thing that ever fills `at` (LOCAL time).
+function devNow(di){
+  const p = S.pts[sel];
+  if (!p || locked(p)) return;
+  const l = migrateLines(p.lines);
+  p.lines = l;
+  const d = l.devices[di];
+  if (!d) return;
+  const n = new Date(), pad = x => String(x).padStart(2, '0');
+  d.at = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}T${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  save();
+  refreshLines(sel);
+}
+
+// Legacy date-only values have no time to show: leave the input empty and hint the date.
+function atHint(d){
+  const bits = [];
+  if (d.at && !String(d.at).includes('T')) bits.push(t('lines.dateOnly', String(d.at)));
+  const day = devDay(d);
+  if (day) bits.push(t('lines.dayN', day));
+  return bits.length ? `<small style="color:var(--m)">${esc(bits.join(' · '))}</small>` : '';
+}
+
+// One device as an editable card.
+function devCard(d, di, L){
+  const dis = L ? 'disabled' : '';
+  const sites = DEVICE_SITES[d.kind] || [];
   const mini = (lbl, ctrl) => `<label class="mini"><span>${esc(lbl)}</span>${ctrl}</label>`;
-
-  // Central venous access: type → vein + side (+ a custom vein when "other").
-  let cvc = mini(t('lines.cvc.type'), sel('lines.cvc.type',
-    selOpts([['none', t('lines.cvc.none')], ['cvc', t('lines.cvc.cvc')], ['temp', t('lines.cvc.temp')], ['midline', t('lines.cvc.midline')]], l.cvc.type), 1));
-  if (CVC_KEYS.includes(l.cvc.type)){
-    cvc += mini(t('lines.cvc.vein'), sel('lines.cvc.vein', veinOptsGroup(CVC_VEINS, l.cvc.vein), 1));
-    cvc += mini(t('lines.side'), sideSel('lines.cvc.side'));
-    if (l.cvc.vein === 'other') cvc += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.cvc.veinOther)}" oninput="EN(${i},'lines.cvc.veinOther',this.value)">`);
+  let cells = `<span class="mini"><span>${esc(kindLabel(d.kind))}</span></span>`;
+  if (sites.length){
+    cells += mini(t('lines.site'), `<select ${dis} onchange="devSet(${di},'site',this.value)">${selOpts([['', '—']].concat(sites.map(s => [s, siteLabel(s)])), d.site)}</select>`);
+    if (d.site === 'other') cells += mini(t('lines.siteOther'), `<input ${dis} maxlength="40" value="${esc(d.siteOther)}" oninput="devSet(${di},'siteOther',this.value)">`);
   }
+  if (DEVICE_SIDE.includes(d.kind)) cells += mini(t('lines.side'), `<select ${dis} onchange="devSet(${di},'side',this.value)">${selOpts([['rt', t('lines.rt')], ['lt', t('lines.lt')]], d.side)}</select>`);
+  cells += mini(t('lines.size'), `<input ${dis} maxlength="12" placeholder="${esc(DEVICE_UNIT[d.kind] || '')}" value="${esc(d.size)}" oninput="devSet(${di},'size',this.value)">`);
+  if (DEVICE_PRESSURE.includes(d.kind)) cells += mini(t('lines.pressure'), `<select ${dis} onchange="devSet(${di},'pressure',this.value)">${selOpts([['', '—'], ['pos', t('lines.pressure.pos')], ['neg', t('lines.pressure.neg')]], d.pressure)}</select>`);
+  if (DEVICE_MATERIAL.includes(d.kind)) cells += mini(t('lines.material'), `<select ${dis} onchange="devSet(${di},'material',this.value)">${selOpts([['', '—'], ['silicone', t('lines.material.silicone')], ['latex', t('lines.material.latex')]], d.material)}</select>`);
+  if (DEVICE_DEPTH.includes(d.kind)) cells += mini(t('lines.depth'), `<input ${dis} maxlength="8" value="${esc(d.depth)}" oninput="devSet(${di},'depth',this.value)">`);
+  cells += mini(t('lines.note'), `<input ${dis} maxlength="200" value="${esc(d.note)}" oninput="devSet(${di},'note',this.value)">`);
+  const when = `<span class="mini" style="flex:1"><span>${esc(t('lines.date'))}</span>
+    <input ${dis} type="datetime-local" style="flex:1" aria-label="${esc(t('lines.date'))}" value="${esc(atDate(d.at) && String(d.at).includes('T') ? d.at : '')}" onchange="devSet(${di},'at',this.value)">${atHint(d)}</span>`;
+  return `<div class="subgrp" style="margin:6px 0"><div class="lineg-b">${cells}</div>
+    <div class="row" style="margin-top:6px">${when}
+      <button type="button" class="b" ${L ? 'disabled' : ''} onclick="devNow(${di})">${esc(t('lines.now'))}</button>
+      <button type="button" class="b g" ${L ? 'disabled' : ''} aria-label="${esc(t('lines.del'))}" onclick="devDel(${di})">✕</button></div></div>`;
+}
 
-  // Peripheral venous access: vein + side (+ custom vein) + a detail note.
-  let piv = mini(t('lines.piv.vein'), sel('lines.piv.vein', veinOptsGroup(PIV_VEINS, l.piv.vein), 1));
-  if (PIV_VEINS.includes(l.piv.vein)){
-    piv += mini(t('lines.side'), sideSel('lines.piv.side'));
-    if (l.piv.vein === 'other') piv += mini(t('lines.veinOther'), `<input ${d} value="${esc(l.piv.veinOther)}" oninput="EN(${i},'lines.piv.veinOther',this.value)">`);
-  }
-  piv += mini(t('lines.piv.note'), `<input ${d} value="${esc(l.piv.note)}" oninput="EN(${i},'lines.piv.note',this.value)">`);
-
-  // Arterial line: site + side.
-  let art = mini(t('lines.site'), sel('lines.art.site',
-    selOpts([['none', t('lines.art.none')], ['radial', t('lines.art.radial')], ['femoral', t('lines.art.femoral')], ['dp', t('lines.art.dp')]], l.art.site), 1));
-  if (l.art.site !== 'none') art += mini(t('lines.side'), sideSel('lines.art.side'));
-
-  // Drain: site + location note.
-  let drain = mini(t('lines.site'), sel('lines.drain.site',
-    selOpts([['none', t('lines.drain.none')], ['abd', t('lines.drain.abd')], ['head', t('lines.drain.head')], ['other', t('lines.drain.other')]], l.drain.site)));
-  drain += mini(t('lines.drain.note'), `<input ${d} value="${esc(l.drain.note)}" oninput="EN(${i},'lines.drain.note',this.value)">`);
-
-  return group(t('lines.cvc'), cvc)
-    + group(t('lines.piv'), piv)
-    + group(t('lines.art'), art)
-    + group(t('lines.drain'), drain)
-    + group(t('lines.tubes'), TUBE_KEYS.map(k => tubeRow(i, k, L)).join(''))
-    + group(t('lines.note'), `<textarea ${d} oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea>`);
+// Lines / drains / tubes: each group section carries its OWN add control in its
+// header row — a compact <select> of that group's kinds + a "+ Add" button for
+// multi-kind groups, or a single "+ <kind label>" button for single-kind groups
+// (urinary -> Foley, other). Empty group = header + its add control only.
+function linesHTML(i){
+  const p = S.pts[i], l = migrateLines(p.lines), L = locked(p);
+  p.lines = l;
+  const group = (title, ctrl, body) => `<div class="lineg"><div class="lineg-h"><span>${esc(title)}</span>${ctrl}</div><div class="lineg-b">${body}</div></div>`;
+  const addCtrl = g => {
+    if (L) return '';
+    const kinds = DEVICE_KINDS.filter(k => (DEVICE_GROUP[k] || 'other') === g);
+    if (kinds.length > 1) return `<span class="lineg-add"><select id="devnew_${i}_${g}" aria-label="${esc(t('lines.add'))} — ${esc(groupLabel(g))}">${kinds.map(k => `<option value="${k}">${esc(kindLabel(k))}</option>`).join('')}</select>`
+      + `<button type="button" class="b" onclick="devAdd(document.getElementById('devnew_${i}_${g}').value)">+ ${esc(t('lines.add'))}</button></span>`;
+    return `<span class="lineg-add"><button type="button" class="b" onclick="devAdd('${kinds[0]}')">+ ${esc(kindLabel(kinds[0]))}</button></span>`;
+  };
+  // 'other' is always shown at the end so a fallback-kind device can always be added.
+  const body = DEVICE_GROUPS.map(g => {
+    const cards = l.devices.map((d, di) => ({ d, di })).filter(x => (DEVICE_GROUP[x.d.kind] || 'other') === g)
+      .map(x => devCard(x.d, x.di, L)).join('');
+    return group(groupLabel(g), addCtrl(g), cards);
+  }).join('');
+  return body + group(t('lines.note'), '', `<textarea ${L ? 'disabled' : ''} maxlength="200" oninput="EN(${i},'lines.note',this.value)">${esc(l.note)}</textarea>`);
 }
 
 // Assessment / recommendation: split items, each with its own editable note box.
@@ -1478,19 +1855,13 @@ function medsChips(p){
 }
 
 function linesChips(p){
-  const l = p.lines, out = [];
-  if (CVC_KEYS.includes(l.cvc.type)){
-    const vein = l.cvc.vein !== 'none' ? ' · ' + veinText(l.cvc) : '';
-    out.push(chip('cvc', t('lines.cvc'), cvcLabel(l.cvc.type) + vein + ' · ' + sideLabel(l.cvc.side)));
-  }
-  const pivNote = String(l.piv.note || '').trim();
-  if (PIV_VEINS.includes(l.piv.vein) || pivNote){
-    const vein = PIV_VEINS.includes(l.piv.vein) ? veinText(l.piv) + ' · ' + sideLabel(l.piv.side) : '';
-    out.push(chip('piv', t('lines.piv'), [vein, pivNote].filter(Boolean).join(' · ') || t('bed.none')));
-  }
-  if (l.art.site !== 'none') out.push(chip('art', t('lines.art'), artLabel(l.art.site) + ' · ' + sideLabel(l.art.side)));
-  if (l.drain.site !== 'none') out.push(chip('drain', t('lines.drain'), drainLabel(l.drain.site) + (String(l.drain.note || '').trim() ? ' · ' + l.drain.note : '')));
-  TUBE_KEYS.forEach(k => { const x = l.tubes[k]; if (x && x.on) out.push(chip('tube', tubeLabel(k), [x.size, x.date].filter(Boolean).join(' · ') || t('bed.none'))); });
+  const l = (p.lines && typeof p.lines === 'object') ? p.lines : {};
+  const out = (Array.isArray(l.devices) ? l.devices : []).map(d => {
+    const lbl = kindLabel(d.kind), full = devText(d);
+    return chip(devHue(d), lbl, full.startsWith(lbl) ? full.slice(lbl.length).trim() : full);
+  });
+  // Pre-v2 fields (inert after migration, but an old export may still carry data).
+  legacyLineItems(l).forEach(x => out.push(chip(x.hue, x.label, x.text)));
   if (!out.length) return `<span class="muted">${esc(t('bed.lines.none'))}</span>`;
   return out.join('');
 }
