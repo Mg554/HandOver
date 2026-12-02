@@ -4,7 +4,7 @@
 //
 // No IIFE wrapper on purpose: inline HTML handlers reference top-level bindings,
 // so the bundle must keep classic-script (global) scope.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -21,6 +21,13 @@ function stripModule(code){
     .replace(/^\s*export\s+/gm, '');               // drop leading `export `
 }
 
+// Parallel tests may read while another build runs; rename only complete files.
+function writeAtomic(path, contents){
+  const tmp = `${path}.${process.pid}.tmp`;
+  writeFileSync(tmp, contents);
+  renameSync(tmp, path);
+}
+
 export function build(){
   const template = readFileSync(join(SRC, 'index.html'), 'utf8');
   const styles = readFileSync(join(SRC, 'styles.css'), 'utf8');
@@ -34,7 +41,9 @@ export function build(){
     .replace('/*__STYLES__*/', () => styles)
     .replace('/*__SCRIPT__*/', () => script);
 
-  writeFileSync(join(ROOT, 'HandOver.html'), out);
+  writeAtomic(join(ROOT, 'HandOver.html'), out);
+  mkdirSync(join(ROOT, 'www'), { recursive: true });
+  writeAtomic(join(ROOT, 'www', 'index.html'), out);
   return out;
 }
 

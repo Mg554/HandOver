@@ -16,6 +16,7 @@
 | 03 | التحقق والتوقيع المزدوج | [03-verify-and-sign.md](03-verify-and-sign.md) |
 | 04 | الطباعة (A4 / A5) | [04-print.md](04-print.md) |
 | 05 | القفل والملحق (Addendum) | [05-addendum.md](05-addendum.md) |
+| 06 | تطبيق أندرويد وطباعة A4/A5 | [06-android.md](06-android.md) |
 | — | السجل الجاري | [journal.md](journal.md) |
 
 ## قبل أن تبدأ

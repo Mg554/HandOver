@@ -16,6 +16,7 @@
 - **توقيع مزدوج** (مُسلِّم/مُستلم) ثم **قفل** التقرير مع **ملاحق (Addendum)**.
 - شاشات: اللوحة، المرضى، التقرير، عند السرير (4 خطوات)، الطباعة (A4/A5)، التدقيق.
 - حفظ محلي + تصدير/استيراد نسخة احتياطية JSON.
+- **تطبيق أندرويد عبر Capacitor** مع مشاركة JSON أصلية وطباعة A4/A5 عبر نافذة أندرويد أو حفظ PDF.
 
 ## البنية
 
@@ -30,7 +31,10 @@ src/
   store.js           # الحالة + الحفظ المحلي + السجل
   ui.js              # العرض والتفاعل (تابع لـ HTML)
   main.js            # الإقلاع
-build.mjs            # يدمج المصدر في HandOver.html (بلا تبعيات)
+build.mjs            # يدمج المصدر في HandOver.html وwww/index.html (بلا تبعيات للعميل)
+www/                 # جذر ويب مُولَّد لـ Capacitor (لا تعدّله يدوياً)
+android/             # مشروع أندرويد الأصلي
+capacitor.config.json
 tests/               # node:test
 live_walkthroughs/   # أدلة الخطوات + السجل الجاري
 ```
@@ -45,6 +49,30 @@ live_walkthroughs/   # أدلة الخطوات + السجل الجاري
 
 > عدّل دائماً في `src/` ثم أعد البناء. تعديل `HandOver.html` مباشرة سيُستبدل في البناء التالي.
 
+## تطبيق أندرويد (Capacitor)
+
+حزم Capacitor مخصصة لبناء الغلاف الأصلي فقط؛ يبقى العميل المبني ملف HTML كلاسيكياً بلا تبعيات تشغيل.
+
+```sh
+npm install
+npm run build && npx cap sync android
+```
+
+لبناء APK للتجربة على Windows (PowerShell):
+
+```powershell
+cd android
+.\gradlew.bat assembleDebug
+```
+
+على macOS/Linux:
+
+```sh
+cd android && ./gradlew assembleDebug
+```
+
+أو افتح `android/` في Android Studio ثم نفّذ **Build APK(s)**. ملف التجربة ينتج في `android/app/build/outputs/apk/debug/app-debug.apk`. راجع [دليل أندرويد](live_walkthroughs/06-android.md) للتثبيت والمشاركة والطباعة.
+
 ## التوثيق
 
 - دليل التشغيل الحي: [`live_walkthroughs/`](live_walkthroughs/README.md)
@@ -52,4 +80,5 @@ live_walkthroughs/   # أدلة الخطوات + السجل الجاري
 
 ## المتطلبات
 
-- Node.js ≥ 20 (للبناء والاختبار فقط). تشغيل التطبيق يحتاج متصفحاً فقط.
+- Node.js ≥ 20 (للبناء والاختبار فقط). تشغيل تطبيق الويب يحتاج متصفحاً فقط.
+- بناء أندرويد يحتاج JDK 21 وAndroid SDK/Android Studio؛ لا يحتاج تشغيل `HandOver.html` إلى أيٍّ منها.

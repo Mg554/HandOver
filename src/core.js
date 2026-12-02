@@ -16,9 +16,134 @@ export const VITALS = ['hr', 'bp', 'rr', 'spo2', 'temp'];
 export const REQ = ['name', 'age', 'mrn', 'dx', 'code', 'allergy', 'hr', 'bp', 'rr', 'spo2', 'temp', 'tasks', 'call'];
 
 // --- Structured-section vocabularies -----------------------------------------
+// --- medication model (B2) -------------------------------------------------------
+// Each med group keeps { cat, label, items }, but every item is an object:
+//   item = { name, dose, doseUnit, ml, rate, rateUnit, hi, note }
+// dose / ml / rate are numeric STRINGS (kept as strings so "8." survives typing).
+export const DOSE_UNITS = ['', 'mcg', 'mg', 'g', 'units', 'mEq', 'mL'];
+export const RATE_UNITS = ['', 'mL/hr', 'mcg/min', 'mcg/kg/min', 'mg/hr', 'units/hr'];
+export const MAX_MED_GROUPS = 12;
+export const MAX_MED_ITEMS = 30;
+
+// High-alert medications (owner-approved; edit in ONE place).
+export const HIGH_ALERT = [
+  'Insulin', 'Heparin', 'Enoxaparin', 'Fentanyl', 'Morphine', 'Hydromorphone',
+  'Midazolam', 'Propofol', 'Dexmedetomidine', 'Ketamine', 'Norepinephrine',
+  'Epinephrine', 'Vasopressin', 'Dopamine', 'Dobutamine', 'Milrinone',
+  'Amiodarone', 'Potassium chloride', 'Magnesium sulfate', 'Rocuronium',
+  'Cisatracurium', 'Succinylcholine', 'Alteplase', 'Sodium chloride 3%',
+  'Dextrose 50%'
+];
+export const MED_SUGGEST = HIGH_ALERT.slice();
+
+// Keep digits and ONE dot, drop every other character; max 10 chars.
+// "5mg" -> "5", "1.2.3" -> "1.23", ".5" -> ".5", "abc"/"" -> "".
+export function cleanNum(s){
+  const t = String(s ?? '').replace(/[^0-9.]/g, '').slice(0, 10);
+  const i = t.indexOf('.');
+  return i === -1 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '');
+}
+
+// Case-insensitive match on word boundaries: "Insulin regular" matches,
+// "Insulinoma" does not. Empty -> false.
+export function isHighAlert(name){
+  const n = String(name ?? '').trim();
+  if (!n) return false;
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return HIGH_ALERT.some(h => new RegExp(`(^|[^A-Za-z0-9])${escRe(h)}([^A-Za-z0-9]|$)`, 'i').test(n));
+}
+
+export const emptyMed = () => ({ name: '', dose: '', doseUnit: '', ml: '', rate: '', rateUnit: '', hi: 0, note: '' });
+
+// Sanitize one med item. Strings become { name, ...empty, hi from list }.
+// On sanitize/load a trailing dot is dropped ("8." -> "8"); while typing the
+// raw input keeps the dot (the UI writes back the typed cleanNum value).
+export function sanitizeMed(x){
+  if (typeof x === 'string' || typeof x === 'number'){
+    const name = String(x).trim().slice(0, 60);
+    return { ...emptyMed(), name, hi: isHighAlert(name) ? 1 : 0 };
+  }
+  const s = (x && typeof x === 'object') ? x : {};
+  const dropDot = v => (v.length > 1 && v.endsWith('.')) ? v.slice(0, -1) : v;
+  const name = String(s.name ?? '').trim().slice(0, 60);
+  const m = {
+    name,
+    dose: dropDot(cleanNum(s.dose).slice(0, 10)),
+    doseUnit: DOSE_UNITS.includes(s.doseUnit) ? s.doseUnit : '',
+    ml: dropDot(cleanNum(s.ml).slice(0, 10)),
+    rate: dropDot(cleanNum(s.rate).slice(0, 10)),
+    rateUnit: RATE_UNITS.includes(s.rateUnit) ? s.rateUnit : '',
+    hi: s.hi ? 1 : 0,
+    note: String(s.note ?? '').trim().slice(0, 100)
+  };
+  // No auto high-alert here: a manual untick must survive load/normalize.
+  // Auto-ON happens only in the UI name path (medSet 'name').
+  return m;
+}
+
+// Sanitize one med group: unknown cats kept, items capped at MAX_MED_ITEMS.
+export function sanitizeMedGroup(g){
+  const s = (g && typeof g === 'object') ? g : {};
+  return {
+    cat: String(s.cat ?? ''),
+    label: String(s.label ?? ''),
+    items: (Array.isArray(s.items) ? s.items : []).slice(0, MAX_MED_ITEMS).map(sanitizeMed)
+  };
+}
+
+// Sanitize the whole meds list, capped at MAX_MED_GROUPS.
+export function sanitizeMeds(list){
+  return (Array.isArray(list) ? list : []).slice(0, MAX_MED_GROUPS).map(sanitizeMedGroup);
+}
+
+// One item as plain text, omitting empty parts:
+//   Name 5 mg / 50 mL @ 5 mL/hr [HA] (note)
+export function medItemText(m){
+  const x = (m && typeof m === 'object') ? m : { name: String(m ?? '') };
+  const name = String(x.name ?? '').trim();
+  const dose = cleanNum(x.dose);
+  const doseUnit = DOSE_UNITS.includes(x.doseUnit) ? x.doseUnit : '';
+  const ml = cleanNum(x.ml);
+  const rate = cleanNum(x.rate);
+  const rateUnit = RATE_UNITS.includes(x.rateUnit) ? x.rateUnit : '';
+  const note = String(x.note ?? '').trim();
+  let s = name;
+  if (dose) s += ` ${dose}${doseUnit ? ' ' + doseUnit : ''}`;
+  if (ml) s += dose ? ` / ${ml} mL` : `${s ? ' ' : ''}${ml} mL`;
+  if (rate) s += ` @ ${rate}${rateUnit ? ' ' + rateUnit : ''}`;
+  if (x.hi) s += ' [HA]';
+  if (note) s += ` (${note})`;
+  return s;
+}
+
 export const MED_CATS = ['vaso', 'sedation', 'alert', 'other'];       // medication groups
 export const ASSESS_KEYS = ['pain', 'resp', 'fluid', 'wound', 'neuro', 'nutr'];
 export const RECO_KEYS = ['pend', 'wait', 'edu'];
+
+// --- assessment vocabularies (B3) --------------------------------------------
+// Oxygen delivery devices, IV fluid types, GCS / RASS scales, diets.
+export const O2_DEVICES = ['', 'room_air', 'nasal_cannula', 'simple_mask', 'nrb', 'venturi', 'hfnc', 'niv', 'vent'];
+export const FLUID_TYPES = ['', 'ns', 'rl', 'd5w', 'd5ns', 'd5_half_ns', 'iso_bicarb', 'hts', 'other'];
+export const SPECIAL_FLUIDS = ['iso_bicarb', 'hts'];
+export const GCS_E = ['', '4', '3', '2', '1'];
+export const GCS_V = ['', '5', '4', '3', '2', '1'];
+export const GCS_M = ['', '6', '5', '4', '3', '2', '1'];
+export const GCS_SUFFIXES = ['', 'T', 'C'];
+export const RASS_LEVELS = ['', '+4', '+3', '+2', '+1', '0', '-1', '-2', '-3', '-4', '-5'];
+export const DIET_TYPES = ['', 'npo', 'clear_liq', 'full_liq', 'soft', 'regular', 'diabetic', 'low_na', 'renal', 'enteral', 'tpn'];
+
+// GCS total: null unless E, V and M are all present and valid. The T/C suffix
+// (tube / eye closed) is annotation only and NEVER changes the numeric score.
+export function gcsTotal(neuro){
+  const n = (neuro && typeof neuro === 'object') ? neuro : {};
+  const e = GCS_E.includes(n.gcsE) ? n.gcsE : '';
+  const v = GCS_V.includes(n.gcsV) ? n.gcsV : '';
+  const m = GCS_M.includes(n.gcsM) ? n.gcsM : '';
+  if (!e || !v || !m) return null;
+  const score = Number(e) + Number(v) + Number(m);
+  const suffix = (n.gcsSuffix === 'T' || n.gcsSuffix === 'C') ? n.gcsSuffix : '';
+  return { score, suffix, text: `${score}${suffix}` };
+}
 
 // Legacy (lines.v 1) vocabularies — kept only so old saved records can be migrated.
 export const TUBE_KEYS = ['ett', 'trach', 'peg', 'ngt'];
@@ -165,8 +290,76 @@ export const legacyLines = () => ({
   drain: { site: 'none', note: '' },
   tubes: Object.fromEntries(TUBE_KEYS.map(k => [k, { on: 0, size: '', date: '' }]))
 });
-export const emptyAssess = () => Object.fromEntries(ASSESS_KEYS.map(k => [k, { on: 0, note: '' }]));
+export const emptyAssess = () => Object.fromEntries(ASSESS_KEYS.map(k => [k, emptyAssessItem(k)]));
 export const emptyReco = () => Object.fromEntries(RECO_KEYS.map(k => [k, { on: 0, note: '' }]));
+
+// Fresh assessment item for a key. pain / wound stay { on, note }; the four
+// structured categories carry their own subfields (B3).
+export function emptyAssessItem(k){
+  if (k === 'resp') return { on: 0, device: '', flow: '', note: '' };
+  if (k === 'fluid') return { on: 0, type: '', rate: '', special: 0, htsPct: '', note: '' };
+  if (k === 'neuro') return { on: 0, gcsE: '', gcsV: '', gcsM: '', gcsSuffix: '', rass: '', note: '' };
+  if (k === 'nutr') return { on: 0, diet: '', note: '' };
+  return { on: 0, note: '' };
+}
+
+// Sanitize one assessment item, preserving on / note and validating the
+// structured subfields. `legacy` is the old top-level boolean flag (0|1).
+// Auto-`special` is NOT applied here (that happens only in the UI type path),
+// so a manual untick survives load / normalize.
+export function sanitizeAssessItem(k, src, legacy){
+  const primitive = typeof src === 'boolean' || typeof src === 'number';
+  const s = (!primitive && src && typeof src === 'object') ? src : {};
+  const on = (s.on || (primitive ? src : legacy)) ? 1 : 0;
+  const note = s.note != null ? String(s.note).trim().slice(0, 200) : '';
+  if (k === 'resp')
+    return { on, device: O2_DEVICES.includes(s.device) ? s.device : '', flow: cleanNum(s.flow), note };
+  if (k === 'fluid'){
+    const type = FLUID_TYPES.includes(s.type) ? s.type : '';
+    return { on, type, rate: cleanNum(s.rate), special: s.special ? 1 : 0, htsPct: type === 'hts' ? cleanNum(s.htsPct) : '', note };
+  }
+  if (k === 'neuro')
+    return {
+      on,
+      gcsE: GCS_E.includes(s.gcsE) ? s.gcsE : '',
+      gcsV: GCS_V.includes(s.gcsV) ? s.gcsV : '',
+      gcsM: GCS_M.includes(s.gcsM) ? s.gcsM : '',
+      gcsSuffix: GCS_SUFFIXES.includes(s.gcsSuffix) ? s.gcsSuffix : '',
+      rass: RASS_LEVELS.includes(s.rass) ? s.rass : '',
+      note
+    };
+  if (k === 'nutr') return { on, diet: DIET_TYPES.includes(s.diet) ? s.diet : '', note };
+  return { on, note };
+}
+
+// Structured detail (without the note) for one assessment item, used by the
+// bedside chips and the print / text summary.
+export function assessStruct(k, x){
+  const parts = [];
+  if (k === 'resp'){
+    if (x.device) parts.push(t('a.o2.d.' + x.device));
+    if (x.flow) parts.push(`${x.flow} L/min`);
+  } else if (k === 'fluid'){
+    if (x.type) parts.push(t('a.fl.t.' + x.type));
+    if (x.rate) parts.push(`${x.rate} mL/hr`);
+    if (x.type === 'hts' && x.htsPct) parts.push(`(${x.htsPct}%)`);
+    if (x.special) parts.push('[Special]');
+  } else if (k === 'neuro'){
+    const g = gcsTotal(x);
+    if (g) parts.push(`GCS ${g.text}`);
+    if (x.rass) parts.push(`RASS ${x.rass}`);
+  } else if (k === 'nutr'){
+    if (x.diet) parts.push(t('a.nutr.d.' + x.diet));
+  }
+  return parts.join(' ');
+}
+
+// BP as a display string: "sys/dia", "sys", or "" (mmHg added at the render site).
+export const bpText = p => {
+  const s = String(p.bp ?? '').trim(), d = String(p.dbp ?? '').trim();
+  if (!s && !d) return '';
+  return d ? `${s}/${d}` : s;
+};
 
 // Empty patient template. `mk()` clones this so every record has the full shape.
 export const blank = {
@@ -175,7 +368,7 @@ export const blank = {
   hist: '',
   meds: [],                 // [{ cat, label, items: [name, ...] }]
   lines: emptyLines(),      // structured lines / drains / tubes
-  hr: '', bp: '', rr: '', spo2: '', temp: '',
+  hr: '', bp: '', dbp: '', rr: '', spo2: '', temp: '',
   vts: 0,
   assess: emptyAssess(),    // { pain: { on, note }, ... }
   labs: '',
@@ -276,21 +469,46 @@ function mergeFlags(def, src, legacy){
   return def;
 }
 
+// Assessment merge: structured categories are validated through sanitizeAssessItem
+// (preserving on / note and the legacy top-level boolean flag).
+function mergeAssess(def, src, legacy){
+  ASSESS_KEYS.forEach(k => {
+    const s = src && src[k] != null ? src[k] : {};
+    def[k] = sanitizeAssessItem(k, s, legacy && legacy[k]);
+  });
+  return def;
+}
+
+// BP split migration: `bp` stays the Systolic value; `dbp` is the Diastolic.
+// Accepts a legacy object { sys, dia } / { sbp, dbp } or top-level sbp/dbp.
+function migrateBP(out){
+  const bo = (out.bp && typeof out.bp === 'object') ? out.bp : null;
+  const rawSys = bo ? (bo.sys ?? bo.sbp ?? out.sbp) : (out.sbp ?? out.bp);
+  const rawDia = bo ? (bo.dia ?? bo.dbp ?? out.dia ?? out.dbp) : (out.dia ?? out.dbp);
+  const dropDot = v => v.endsWith('.') ? v.slice(0, -1) : v;
+  out.bp = dropDot(cleanNum(rawSys));
+  out.dbp = dropDot(cleanNum(rawDia));
+  delete out.sbp;
+  delete out.dia;
+}
+
 // Normalize any record (old or new shape) into the current structured model.
 export function migratePatient(p){
   const out = Object.assign(mk({}), p || {});
   // Medications: legacy free text becomes an "Others" group.
   if (typeof out.meds === 'string'){ const s = out.meds.trim(); out.meds = s ? [{ cat: 'other', label: '', items: [s] }] : []; }
   if (!Array.isArray(out.meds)) out.meds = [];
-  out.meds = out.meds.map(g => ({ cat: (g && g.cat) || '', label: (g && g.label) || '', items: (Array.isArray(g && g.items) ? g.items : []).map(String) }));
+  else out.meds = sanitizeMeds(out.meds);
   // Lines / drains / tubes (any old shape is upgraded to the v2 device list).
   out.lines = migrateLines(out.lines);
   // Assessment / recommendation: keep legacy boolean flags.
   const legacyAssess = {}, legacyReco = {};
   ASSESS_KEYS.forEach(k => { if (out[k] !== undefined){ legacyAssess[k] = out[k]; delete out[k]; } });
   RECO_KEYS.forEach(k => { if (out[k] !== undefined){ legacyReco[k] = out[k]; delete out[k]; } });
-  out.assess = mergeFlags(emptyAssess(), out.assess, legacyAssess);
+  out.assess = mergeAssess(emptyAssess(), out.assess, legacyAssess);
   out.reco = mergeFlags(emptyReco(), out.reco, legacyReco);
+  // Vitals: split BP into systolic (`bp`) + diastolic (`dbp`).
+  migrateBP(out);
   // Signature / addenda / trend.
   out.sig = (out.sig && typeof out.sig === 'object') ? out.sig : {};
   out.add = Array.isArray(out.add) ? out.add : [];
@@ -355,7 +573,7 @@ export const medCatLabel = g => MED_LABEL_KEY[g.cat] ? t(MED_LABEL_KEY[g.cat]) :
 export function medsText(p){
   const gs = Array.isArray(p.meds) ? p.meds : [];
   return gs.map(g => {
-    const items = (g.items || []).map(x => String(x).trim()).filter(Boolean);
+    const items = (g.items || []).map(medItemText).map(x => x.trim()).filter(Boolean);
     return items.length ? `${medCatLabel(g)}: ${items.join(', ')}` : '';
   }).filter(Boolean).join(' | ');
 }
@@ -441,7 +659,17 @@ export function linesText(p, now = Date.now()){
 
 export function assessText(p){
   const a = p.assess || {};
-  return ASSESS_KEYS.map(k => (a[k] && a[k].on) ? `${t('c.' + k)}${a[k].note ? ' (' + a[k].note + ')' : ''}` : '').filter(Boolean).join(' | ');
+  return ASSESS_KEYS.map(k => {
+    const x = a[k];
+    if (!x || !x.on) return '';
+    const sp = assessStruct(k, x);
+    const note = String(x.note || '').trim();
+    const parts = [];
+    if (sp) parts.push(sp);
+    if (note) parts.push(`(${note})`);
+    const d = parts.join(' ');
+    return d ? `${t('c.' + k)} ${d}` : t('c.' + k);
+  }).filter(Boolean).join(' | ');
 }
 
 export function recoText(p){

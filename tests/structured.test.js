@@ -10,7 +10,15 @@ test('blank record exposes the structured sections', () => {
   const p = mk({});
   assert.ok(Array.isArray(p.meds));
   assert.deepEqual(p.lines, { v: 2, devices: [], note: '' });
-  ASSESS_KEYS.forEach(k => assert.deepEqual(p.assess[k], { on: 0, note: '' }));
+  const expected = {
+    pain: { on: 0, note: '' },
+    resp: { on: 0, device: '', flow: '', note: '' },
+    fluid: { on: 0, type: '', rate: '', special: 0, htsPct: '', note: '' },
+    wound: { on: 0, note: '' },
+    neuro: { on: 0, gcsE: '', gcsV: '', gcsM: '', gcsSuffix: '', rass: '', note: '' },
+    nutr: { on: 0, diet: '', note: '' }
+  };
+  ASSESS_KEYS.forEach(k => assert.deepEqual(p.assess[k], expected[k]));
   RECO_KEYS.forEach(k => assert.deepEqual(p.reco[k], { on: 0, note: '' }));
 });
 
@@ -25,7 +33,7 @@ test('the section factories return independent fresh objects', () => {
 
 test('migratePatient upgrades legacy free-text meds into an "Others" group', () => {
   const p = migratePatient({ meds: 'نورأدرينالين، فنتانيل' });
-  assert.deepEqual(p.meds, [{ cat: 'other', label: '', items: ['نورأدرينالين، فنتانيل'] }]);
+  assert.deepEqual(p.meds, [{ cat: 'other', label: '', items: [{ name: 'نورأدرينالين، فنتانيل', dose: '', doseUnit: '', ml: '', rate: '', rateUnit: '', hi: 0, note: '' }] }]);
   assert.deepEqual(migratePatient({ meds: '   ' }).meds, []);
 });
 

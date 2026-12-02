@@ -1,0 +1,6 @@
+{
+  "appId": "com.hospital.bedsidehandover",
+  "appName": "Bedside Handover",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
